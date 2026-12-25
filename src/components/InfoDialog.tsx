@@ -104,6 +104,16 @@ export default function InfoDialog({
                     </a>
                     .
                 </p>
+                <p className="mt-3 border-t border-[#e5ede8] pt-3 text-caption text-muted [&_a]:font-medium [&_a]:text-[#3b574d] [&_a]:underline [&_a]:underline-offset-2 [&_a]:hover:text-evergreen">
+                    Created by Tamer Aktas ·{" "}
+                    <a
+                        href="https://github.com/tameraktasTU/waymark"
+                        target="_blank"
+                        rel="noreferrer"
+                    >
+                        GitHub
+                    </a>
+                </p>
             </div>
         </dialog>
     );

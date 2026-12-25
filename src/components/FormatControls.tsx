@@ -18,7 +18,7 @@ const modeOptions = [
 ] as const;
 
 const sizeButton =
-    "min-h-11 min-w-0 rounded-lg border border-[#d9e3de] bg-white px-2 py-2 text-[14.5px] font-medium whitespace-nowrap text-muted tabular-nums shadow-[0_1px_2px_rgba(23,47,42,0.025)] hover:border-[#9fbcb0] hover:bg-[#f7fbf9] hover:text-ink aria-pressed:border-evergreen aria-pressed:bg-evergreen-soft aria-pressed:font-semibold aria-pressed:text-evergreen aria-pressed:shadow-[0_0_0_1px_#17675c] mobile:text-[13.5px] small:px-1 small:text-[12.5px]";
+    "min-h-10 min-w-0 rounded-lg border border-[#d9e3de] bg-white px-2 py-1.5 text-[14px] font-medium whitespace-nowrap text-muted tabular-nums shadow-[0_1px_2px_rgba(23,47,42,0.025)] hover:border-[#9fbcb0] hover:bg-[#f7fbf9] hover:text-ink aria-pressed:border-evergreen aria-pressed:bg-evergreen-soft aria-pressed:font-semibold aria-pressed:text-evergreen aria-pressed:shadow-[0_0_0_1px_#17675c] mobile:min-h-9 mobile:py-1 mobile:text-[13px] small:px-1 small:text-[12px]";
 
 export default function FormatControls({
     settings,
@@ -32,24 +32,79 @@ export default function FormatControls({
     const image = shareDimensions(settings);
 
     return (
-        <div className="paper-toolbar flex flex-col gap-3 px-5.5 pt-4 pb-3.75 tablet:px-4.25 mobile:gap-2.5 mobile:px-4 mobile:pt-3.5 mobile:pb-3.25 small:px-3">
-            <div
-                className="output-mode grid grid-cols-2 gap-1 rounded-xl border border-[#e3eae7] bg-[#eef3f1] p-1"
-                role="group"
-                aria-label="Output type"
-            >
-                {modeOptions.map(({ value, label, icon: Icon }) => (
-                    <button
-                        key={value}
-                        type="button"
-                        aria-pressed={settings.outputMode === value}
-                        onClick={() => onChange({ outputMode: value })}
-                        className="flex min-h-10 items-center justify-center gap-2 rounded-lg border border-transparent bg-transparent px-3 py-2 text-[15px] font-medium text-muted hover:text-ink aria-pressed:border-[#dbe5e0] aria-pressed:bg-white aria-pressed:font-semibold aria-pressed:text-evergreen aria-pressed:shadow-[0_1px_3px_rgba(23,47,42,0.08)] mobile:min-h-10.5 mobile:text-control"
-                    >
-                        <Icon size={17} strokeWidth={1.85} />
-                        {label}
-                    </button>
-                ))}
+        <div className="paper-toolbar shrink-0 flex flex-col gap-2.5 px-5 pt-3.5 pb-3 tablet:px-4 mobile:gap-2 mobile:px-3 mobile:py-2.5 small:px-2.5">
+            <div className="flex items-center justify-between gap-2.5 mobile:gap-2">
+                <div
+                    className="output-mode grid flex-1 grid-cols-2 gap-1 rounded-xl border border-[#e3eae7] bg-[#eef3f1] p-0.75 mobile:rounded-lg mobile:p-0.5"
+                    role="group"
+                    aria-label="Output type"
+                >
+                    {modeOptions.map(({ value, label, icon: Icon }) => (
+                        <button
+                            key={value}
+                            type="button"
+                            aria-pressed={settings.outputMode === value}
+                            onClick={() => onChange({ outputMode: value })}
+                            className="flex min-h-9 items-center justify-center gap-1.75 rounded-lg border border-transparent bg-transparent px-3 py-1.5 text-control font-medium text-muted hover:text-ink aria-pressed:border-[#dbe5e0] aria-pressed:bg-white aria-pressed:font-semibold aria-pressed:text-evergreen aria-pressed:shadow-[0_1px_3px_rgba(23,47,42,0.08)] mobile:min-h-8.5 mobile:rounded-md mobile:px-2 mobile:py-1 mobile:text-label"
+                        >
+                            <Icon size={16} strokeWidth={1.85} />
+                            {label}
+                        </button>
+                    ))}
+                </div>
+
+                {sharing ? (
+                    <div className="format-details flex shrink-0 items-center gap-2 mobile:gap-1.5">
+                        <span className="share-ratio inline-flex items-center rounded-md bg-evergreen-soft px-2 py-1 text-caption font-semibold text-evergreen tabular-nums">
+                            {image.ratio}
+                        </span>
+                        <span className="format-dimensions font-display text-[15px] leading-normal font-semibold whitespace-nowrap text-ink tabular-nums mobile:hidden">
+                            {image.width} × {image.height} px
+                        </span>
+                        <span className="inline-flex items-center rounded-md border border-[#e3eae7] bg-[#f5f8f7] px-2 py-1 text-caption font-semibold tracking-[0.03em] text-muted">
+                            PNG
+                        </span>
+                    </div>
+                ) : (
+                    <div className="format-details flex shrink-0 items-center gap-2.5">
+                        <span className="format-dimensions font-display text-[15px] leading-normal font-semibold whitespace-nowrap text-ink tabular-nums mobile:hidden">
+                            {paper.widthMm / 10} × {paper.heightMm / 10} cm
+                        </span>
+                        <div
+                            className="orientation-control flex gap-0.5 rounded-xl border border-[#e3eae7] bg-[#eef3f1] p-0.75 mobile:rounded-lg mobile:p-0.5"
+                            role="group"
+                            aria-label="Print orientation"
+                        >
+                            {(
+                                [
+                                    {
+                                        value: "portrait",
+                                        label: "Portrait",
+                                        icon: RectangleVertical,
+                                    },
+                                    {
+                                        value: "landscape",
+                                        label: "Landscape",
+                                        icon: RectangleHorizontal,
+                                    },
+                                ] as const
+                            ).map(({ value, label, icon: Icon }) => (
+                                <button
+                                    key={value}
+                                    type="button"
+                                    aria-label={label}
+                                    aria-pressed={settings.orientation === value}
+                                    onClick={() => onChange({ orientation: value })}
+                                    title={label}
+                                    className="flex min-h-9 min-w-9.5 items-center justify-center gap-1.5 rounded-lg border border-transparent bg-transparent px-2.5 py-1.5 text-label font-medium text-muted hover:text-ink aria-pressed:border-[#dbe5e0] aria-pressed:bg-white aria-pressed:text-evergreen aria-pressed:shadow-[0_1px_2px_rgba(23,47,42,0.08)] mobile:min-h-8.5 mobile:min-w-9 mobile:rounded-md mobile:px-2 mobile:py-1"
+                                >
+                                    <Icon size={16} strokeWidth={1.85} />
+                                    <span className="tablet:sr-only">{label}</span>
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+                )}
             </div>
 
             {sharing ? (
@@ -92,60 +147,6 @@ export default function FormatControls({
                     ))}
                 </div>
             )}
-
-            <div className="format-details flex min-h-10.5 flex-wrap items-center justify-between gap-x-3 gap-y-1.5 pt-0.5">
-                <div className="flex items-center gap-2.5">
-                    {sharing && (
-                        <span className="share-ratio inline-flex items-center rounded-md bg-evergreen-soft px-2 py-0.5 text-control font-semibold text-evergreen tabular-nums">
-                            {image.ratio}
-                        </span>
-                    )}
-                    <span className="format-dimensions font-display text-[17px] leading-normal font-semibold whitespace-nowrap text-ink tabular-nums mobile:text-[16px]">
-                        {sharing
-                            ? `${image.width} × ${image.height} px`
-                            : `${paper.widthMm / 10} × ${paper.heightMm / 10} cm`}
-                    </span>
-                </div>
-                {sharing ? (
-                    <span className="inline-flex items-center rounded-md border border-[#e3eae7] bg-[#f5f8f7] px-2.5 py-1 text-caption font-semibold tracking-[0.03em] text-muted">
-                        PNG
-                    </span>
-                ) : (
-                    <div
-                        className="orientation-control flex gap-0.5 rounded-lg border border-[#e3eae7] bg-[#f1f5f3] p-0.75"
-                        role="group"
-                        aria-label="Print orientation"
-                    >
-                        {(
-                            [
-                                {
-                                    value: "portrait",
-                                    label: "Portrait",
-                                    icon: RectangleVertical,
-                                },
-                                {
-                                    value: "landscape",
-                                    label: "Landscape",
-                                    icon: RectangleHorizontal,
-                                },
-                            ] as const
-                        ).map(({ value, label, icon: Icon }) => (
-                            <button
-                                key={value}
-                                type="button"
-                                aria-label={label}
-                                aria-pressed={settings.orientation === value}
-                                onClick={() => onChange({ orientation: value })}
-                                title={label}
-                                className="flex min-h-9 min-w-10 items-center justify-center gap-1.5 rounded-md border border-transparent bg-transparent px-2.5 py-1.5 text-label font-medium text-muted hover:text-ink aria-pressed:border-[#dbe5e0] aria-pressed:bg-white aria-pressed:text-evergreen aria-pressed:shadow-[0_1px_2px_rgba(23,47,42,0.08)] mobile:min-h-9.5 mobile:min-w-10.5"
-                            >
-                                <Icon size={16} strokeWidth={1.85} />
-                                <span className="small:sr-only">{label}</span>
-                            </button>
-                        ))}
-                    </div>
-                )}
-            </div>
         </div>
     );
 }

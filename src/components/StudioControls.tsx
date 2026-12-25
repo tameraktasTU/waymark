@@ -48,10 +48,10 @@ export function SectionHeading({
 }) {
     return (
         <div className="section-heading pb-0.5">
-            <h2 className="m-0 font-display text-[20px] leading-[1.2] font-semibold tracking-[-.35px] text-ink">
+            <h2 className="m-0 font-display text-[20px] leading-[1.2] font-semibold tracking-[-.35px] text-ink mobile:text-[17px]">
                 {title}
             </h2>
-            <p className="mt-1 text-label leading-[1.45] text-muted mobile:text-control">
+            <p className="mt-1 text-label leading-[1.45] text-muted mobile:mt-0.5 mobile:text-caption">
                 {children}
             </p>
         </div>
@@ -131,7 +131,7 @@ export function SelectControl({
         >
             <select
                 {...props}
-                className={`min-w-0 w-full cursor-pointer appearance-none rounded-lg border border-[#d4dfda] bg-white pr-8.5 pl-3.25 text-ink shadow-[0_1px_2px_rgba(23,47,42,0.03)] transition-[border-color,box-shadow] duration-150 hover:border-[#b3c5bc] focus:border-evergreen focus:ring-3 focus:ring-evergreen/14 focus:outline-none ${compact ? "min-h-10.5 py-2 text-control font-medium mobile:min-h-11" : "min-h-10.5 py-2 text-body mobile:min-h-11.5"}`}
+                className={`min-w-0 w-full cursor-pointer appearance-none rounded-lg border border-[#d4dfda] bg-white text-ink shadow-[0_1px_2px_rgba(23,47,42,0.03)] transition-[border-color,box-shadow] duration-150 hover:border-[#b3c5bc] focus:border-evergreen focus:ring-3 focus:ring-evergreen/14 focus:outline-none ${compact ? "min-h-10 py-1.5 pr-7.5 pl-2.75 text-control font-medium mobile:min-h-9 mobile:py-1 mobile:pr-7 mobile:pl-2.5 mobile:text-label" : "min-h-10.5 py-2 pr-8.5 pl-3.25 text-body mobile:min-h-11"}`}
             />
             <ChevronDown
                 size={compact ? 15 : 16}
@@ -156,7 +156,7 @@ export function SegmentedControl<Value extends string>({
 }) {
     return (
         <div
-            className={`segmented-control flex gap-1 rounded-lg border border-[#e3eae7] bg-[#eef3f1] p-1 ${className}`}
+            className={`segmented-control flex gap-1 rounded-lg border border-[#e3eae7] bg-[#eef3f1] p-1 mobile:p-0.75 ${className}`}
             role="group"
             aria-label={label}
         >
@@ -166,7 +166,7 @@ export function SegmentedControl<Value extends string>({
                     type="button"
                     aria-pressed={value === option.value}
                     onClick={() => onChange(option.value)}
-                    className="min-h-8.5 min-w-0 flex-1 rounded-md border border-transparent bg-transparent px-2.5 py-1.5 text-label font-medium text-muted hover:text-ink aria-pressed:border-[#dbe5e0] aria-pressed:bg-white aria-pressed:text-evergreen aria-pressed:shadow-[0_1px_3px_rgba(23,47,42,0.08)] mobile:min-h-9.5 mobile:text-control"
+                    className="min-h-8.5 min-w-0 flex-1 rounded-md border border-transparent bg-transparent px-2.5 py-1.5 text-label font-medium text-muted hover:text-ink aria-pressed:border-[#dbe5e0] aria-pressed:bg-white aria-pressed:text-evergreen aria-pressed:shadow-[0_1px_3px_rgba(23,47,42,0.08)] mobile:min-h-8 mobile:py-1 mobile:text-label"
                 >
                     {option.label}
                 </button>
