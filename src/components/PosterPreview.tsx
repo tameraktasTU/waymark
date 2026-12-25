@@ -180,7 +180,7 @@ export default function PosterPreview({ track, settings, fitRequest, onViewChang
 
     return (
         <div
-            className="poster-preview relative w-full overflow-hidden shadow-[0_18px_55px_rgba(35,57,61,0.14)]"
+            className="poster-preview relative w-full overflow-hidden ring-1 ring-black/[0.06]"
             style={{ aspectRatio: `${layout.width} / ${layout.height}`, background: settings.colors.background, containerType: 'inline-size' }}
             data-map-status={status}
             aria-label={`Live poster preview: ${settings.title || 'Your route'}`}
@@ -207,11 +207,17 @@ export default function PosterPreview({ track, settings, fitRequest, onViewChang
                     >{text.text}</text>
                 ))}
             </svg>
-            {status === 'loading' && <div className="pointer-events-none absolute left-1/2 top-[12%] -translate-x-1/2 rounded-full bg-white/95 px-4 py-2 text-xs font-medium text-slate-600 shadow-sm" role="status">Loading map…</div>}
+            {status === 'loading' && (
+                <div className="pointer-events-none absolute left-1/2 top-[12%] -translate-x-1/2 rounded-full border border-[#d6e0dc] bg-white/95 px-3.5 py-1.5 text-caption font-medium text-ink shadow-[0_4px_14px_rgba(23,47,42,0.12)] backdrop-blur-xs" role="status">
+                    Loading map…
+                </div>
+            )}
             {status === 'error' && (
-                <div className="absolute inset-x-[10%] top-[22%] rounded-xl bg-white/95 p-5 text-center text-sm text-slate-600 shadow-lg" role="alert">
+                <div className="absolute inset-x-[10%] top-[22%] rounded-xl border border-[#e3eae7] bg-white/96 p-5 text-center text-control text-ink shadow-[0_14px_34px_rgba(23,47,42,0.16)] backdrop-blur-xs" role="alert">
                     <p>{errorMessage}</p>
-                    <button type="button" onClick={() => setReload((current) => current + 1)} className="mt-3 rounded-lg bg-ink px-4 py-2 font-medium text-white hover:bg-[#34554b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">Retry map</button>
+                    <button type="button" onClick={() => setReload((current) => current + 1)} className="mt-3 min-h-10 rounded-lg bg-evergreen px-4 py-2 font-medium text-white hover:bg-evergreen-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-evergreen">
+                        Retry map
+                    </button>
                 </div>
             )}
         </div>

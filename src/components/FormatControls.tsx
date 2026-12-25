@@ -18,7 +18,7 @@ const modeOptions = [
 ] as const;
 
 const sizeButton =
-    "min-h-11 min-w-0 rounded-md border border-[#dfe7e2] bg-white px-2 py-2 text-[15px] font-medium whitespace-nowrap text-muted hover:border-[#a5c2b4] hover:bg-[#f8fbf9] aria-pressed:border-evergreen aria-pressed:bg-[#eff6f2] aria-pressed:text-evergreen small:px-1";
+    "min-h-11 min-w-0 rounded-lg border border-[#d9e3de] bg-white px-2 py-2 text-[14.5px] font-medium whitespace-nowrap text-muted tabular-nums shadow-[0_1px_2px_rgba(23,47,42,0.025)] hover:border-[#9fbcb0] hover:bg-[#f7fbf9] hover:text-ink aria-pressed:border-evergreen aria-pressed:bg-evergreen-soft aria-pressed:font-semibold aria-pressed:text-evergreen aria-pressed:shadow-[0_0_0_1px_#17675c] mobile:text-[13.5px] small:px-1 small:text-[12.5px]";
 
 export default function FormatControls({
     settings,
@@ -32,9 +32,9 @@ export default function FormatControls({
     const image = shareDimensions(settings);
 
     return (
-        <div className="paper-toolbar flex flex-col gap-3 px-5.75 pt-4 pb-4.5 tablet:px-4.25 small:px-3.25">
+        <div className="paper-toolbar flex flex-col gap-3 px-5.5 pt-4 pb-3.75 tablet:px-4.25 mobile:gap-2.5 mobile:px-4 mobile:pt-3.5 mobile:pb-3.25 small:px-3">
             <div
-                className="output-mode grid grid-cols-2 gap-1 border-b border-[#dfe8e2]"
+                className="output-mode grid grid-cols-2 gap-1 rounded-xl border border-[#e3eae7] bg-[#eef3f1] p-1"
                 role="group"
                 aria-label="Output type"
             >
@@ -44,9 +44,9 @@ export default function FormatControls({
                         type="button"
                         aria-pressed={settings.outputMode === value}
                         onClick={() => onChange({ outputMode: value })}
-                        className="flex min-h-11 items-center justify-center gap-2 rounded-t-md border-0 border-b-2 border-transparent bg-transparent px-3 py-2.5 text-body font-medium text-muted hover:bg-[#f6f9f7] hover:text-ink aria-pressed:border-evergreen aria-pressed:bg-[#eff6f2] aria-pressed:text-evergreen"
+                        className="flex min-h-10 items-center justify-center gap-2 rounded-lg border border-transparent bg-transparent px-3 py-2 text-[15px] font-medium text-muted hover:text-ink aria-pressed:border-[#dbe5e0] aria-pressed:bg-white aria-pressed:font-semibold aria-pressed:text-evergreen aria-pressed:shadow-[0_1px_3px_rgba(23,47,42,0.08)] mobile:min-h-10.5 mobile:text-control"
                     >
-                        <Icon size={18} strokeWidth={1.8} />
+                        <Icon size={17} strokeWidth={1.85} />
                         {label}
                     </button>
                 ))}
@@ -93,24 +93,26 @@ export default function FormatControls({
                 </div>
             )}
 
-            <div className="format-details flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                <div className="flex items-center gap-3">
+            <div className="format-details flex min-h-10.5 flex-wrap items-center justify-between gap-x-3 gap-y-1.5 pt-0.5">
+                <div className="flex items-center gap-2.5">
                     {sharing && (
-                        <span className="share-ratio border-r border-[#dfe8e2] pr-3 text-[18px] leading-normal font-semibold text-evergreen tabular-nums">
+                        <span className="share-ratio inline-flex items-center rounded-md bg-evergreen-soft px-2 py-0.5 text-control font-semibold text-evergreen tabular-nums">
                             {image.ratio}
                         </span>
                     )}
-                    <span className="format-dimensions text-[18px] leading-normal font-semibold whitespace-nowrap text-ink tabular-nums">
+                    <span className="format-dimensions font-display text-[17px] leading-normal font-semibold whitespace-nowrap text-ink tabular-nums mobile:text-[16px]">
                         {sharing
                             ? `${image.width} × ${image.height} px`
                             : `${paper.widthMm / 10} × ${paper.heightMm / 10} cm`}
                     </span>
                 </div>
                 {sharing ? (
-                    <span className="text-control font-medium text-muted">PNG</span>
+                    <span className="inline-flex items-center rounded-md border border-[#e3eae7] bg-[#f5f8f7] px-2.5 py-1 text-caption font-semibold tracking-[0.03em] text-muted">
+                        PNG
+                    </span>
                 ) : (
                     <div
-                        className="orientation-control flex gap-1"
+                        className="orientation-control flex gap-0.5 rounded-lg border border-[#e3eae7] bg-[#f1f5f3] p-0.75"
                         role="group"
                         aria-label="Print orientation"
                     >
@@ -135,9 +137,9 @@ export default function FormatControls({
                                 aria-pressed={settings.orientation === value}
                                 onClick={() => onChange({ orientation: value })}
                                 title={label}
-                                className="flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-md border border-transparent bg-transparent px-2 py-2 text-control text-muted hover:bg-[#f5f8f6] aria-pressed:border-[#d7e5dc] aria-pressed:bg-[#eff6f2] aria-pressed:text-evergreen"
+                                className="flex min-h-9 min-w-10 items-center justify-center gap-1.5 rounded-md border border-transparent bg-transparent px-2.5 py-1.5 text-label font-medium text-muted hover:text-ink aria-pressed:border-[#dbe5e0] aria-pressed:bg-white aria-pressed:text-evergreen aria-pressed:shadow-[0_1px_2px_rgba(23,47,42,0.08)] mobile:min-h-9.5 mobile:min-w-10.5"
                             >
-                                <Icon size={17} strokeWidth={1.8} />
+                                <Icon size={16} strokeWidth={1.85} />
                                 <span className="small:sr-only">{label}</span>
                             </button>
                         ))}

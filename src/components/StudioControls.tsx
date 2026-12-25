@@ -11,7 +11,7 @@ export function PrimaryButton({
     return (
         <button
             {...props}
-            className={`primary-button flex items-center justify-center gap-2.5 rounded-[7px] border-0 bg-evergreen font-medium text-white enabled:hover:bg-[#10574e] ${compact ? "px-3.25 py-2.5 text-label" : "px-5 py-3 text-[.9375rem] mobile:py-3.25"} ${className}`}
+            className={`primary-button flex items-center justify-center gap-2 rounded-lg border border-evergreen-dark/25 bg-evergreen font-medium text-white shadow-[0_1px_2px_rgba(16,87,78,0.22),inset_0_1px_0_rgba(255,255,255,0.14)] enabled:hover:bg-evergreen-dark enabled:active:scale-[0.985] ${compact ? "min-h-10 px-3.5 py-2 text-label" : "min-h-11.5 px-5 py-3 text-[.9375rem] mobile:min-h-12 mobile:py-3.25"} ${className}`}
         />
     );
 }
@@ -25,7 +25,7 @@ export function TextButton({
     return (
         <button
             {...props}
-            className={`text-button inline-flex items-center gap-1.75 border-0 bg-transparent p-0 font-medium hover:text-evergreen ${caption ? "text-caption" : "text-control"} ${muted ? "text-muted" : "text-[#61726c]"} ${className}`}
+            className={`text-button inline-flex min-h-9 items-center gap-1.5 rounded-md border-0 bg-transparent px-1.5 py-1 font-medium hover:bg-evergreen-soft/60 hover:text-evergreen ${caption ? "text-caption" : "text-control"} ${muted ? "text-muted" : "text-[#425950]"} ${className}`}
         />
     );
 }
@@ -34,7 +34,7 @@ export function StepButton(props: ButtonProps) {
     return (
         <button
             {...props}
-            className="next-step flex min-h-10 items-center justify-center gap-2.25 rounded-md border border-[#dee9e3] bg-[#f8fbf9] p-2.25 text-label font-medium text-[#397963] hover:bg-[#eef6f1]"
+            className="next-step mt-1 flex min-h-11 items-center justify-center gap-2 rounded-lg border border-[#cfe0d8] bg-[#f4f9f6] px-3.5 py-2.5 text-control font-medium text-[#1c6154] shadow-[0_1px_2px_rgba(23,47,42,0.03)] hover:border-[#adc9bc] hover:bg-[#eaf3ee] active:scale-[0.99] mobile:min-h-12"
         />
     );
 }
@@ -47,11 +47,11 @@ export function SectionHeading({
     children: ReactNode;
 }) {
     return (
-        <div className="section-heading">
-            <h2 className="m-0 font-display text-[20px] font-medium tracking-[-.35px]">
+        <div className="section-heading pb-0.5">
+            <h2 className="m-0 font-display text-[20px] leading-[1.2] font-semibold tracking-[-.35px] text-ink">
                 {title}
             </h2>
-            <p className="mt-1 text-label leading-normal text-muted mobile:text-control">
+            <p className="mt-1 text-label leading-[1.45] text-muted mobile:text-control">
                 {children}
             </p>
         </div>
@@ -68,10 +68,10 @@ export function FieldGroup({
     children: ReactNode;
 }) {
     return (
-        <div className="field-group flex min-w-0 flex-col gap-1.5">
+        <div className="field-group flex min-w-0 flex-col gap-1.75">
             <label
                 htmlFor={htmlFor}
-                className="text-label font-medium text-[#55665d] mobile:text-control"
+                className="text-label font-medium text-[#3b5248] mobile:text-control"
             >
                 {label}
             </label>
@@ -101,7 +101,7 @@ export function TextField({
             <div className="field-label-row flex items-center justify-between gap-2">
                 <label
                     htmlFor={id}
-                    className="text-label font-medium text-[#55665d] mobile:text-control"
+                    className="text-label font-medium text-[#3b5248] mobile:text-control"
                 >
                     {label}
                 </label>
@@ -115,7 +115,7 @@ export function TextField({
                 maxLength={maxLength}
                 type="text"
                 autoComplete="off"
-                className="min-w-0 w-full rounded-md border border-[#dfe6e2] bg-white px-3 py-2 text-body text-[#43584b] placeholder:text-[#9aa69f]"
+                className="min-h-10.5 min-w-0 w-full rounded-lg border border-[#d4dfda] bg-white px-3.25 py-2 text-body text-ink shadow-[inset_0_1px_2px_rgba(23,47,42,0.03)] transition-[border-color,box-shadow] duration-150 placeholder:text-[#72857c] hover:border-[#b3c5bc] focus:border-evergreen focus:ring-3 focus:ring-evergreen/14 focus:outline-none mobile:min-h-11.5"
             />
         </div>
     );
@@ -131,11 +131,11 @@ export function SelectControl({
         >
             <select
                 {...props}
-                className={`min-w-0 w-full appearance-none rounded-md border border-[#dfe6e2] bg-white pr-7.5 pl-3 py-2 text-[#43584b] ${compact ? "text-control" : "text-body"}`}
+                className={`min-w-0 w-full cursor-pointer appearance-none rounded-lg border border-[#d4dfda] bg-white pr-8.5 pl-3.25 text-ink shadow-[0_1px_2px_rgba(23,47,42,0.03)] transition-[border-color,box-shadow] duration-150 hover:border-[#b3c5bc] focus:border-evergreen focus:ring-3 focus:ring-evergreen/14 focus:outline-none ${compact ? "min-h-10.5 py-2 text-control font-medium mobile:min-h-11" : "min-h-10.5 py-2 text-body mobile:min-h-11.5"}`}
             />
             <ChevronDown
-                size={compact ? 14 : 15}
-                className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-[#87978c]"
+                size={compact ? 15 : 16}
+                className="pointer-events-none absolute top-1/2 right-2.75 -translate-y-1/2 text-[#5c7268]"
             />
         </div>
     );
@@ -156,16 +156,17 @@ export function SegmentedControl<Value extends string>({
 }) {
     return (
         <div
-            className={`segmented-control flex gap-0.5 rounded-md bg-[#f0f4f2] p-0.75 ${className}`}
+            className={`segmented-control flex gap-1 rounded-lg border border-[#e3eae7] bg-[#eef3f1] p-1 ${className}`}
             role="group"
             aria-label={label}
         >
             {options.map((option) => (
                 <button
                     key={option.value}
+                    type="button"
                     aria-pressed={value === option.value}
                     onClick={() => onChange(option.value)}
-                    className="min-w-0 flex-1 rounded-sm border border-transparent bg-transparent px-2.5 py-2 text-label text-muted aria-pressed:border-[#e3e8e5] aria-pressed:bg-white aria-pressed:text-[#347a65] aria-pressed:shadow-[0_1px_3px_#26382e08]"
+                    className="min-h-8.5 min-w-0 flex-1 rounded-md border border-transparent bg-transparent px-2.5 py-1.5 text-label font-medium text-muted hover:text-ink aria-pressed:border-[#dbe5e0] aria-pressed:bg-white aria-pressed:text-evergreen aria-pressed:shadow-[0_1px_3px_rgba(23,47,42,0.08)] mobile:min-h-9.5 mobile:text-control"
                 >
                     {option.label}
                 </button>
@@ -186,13 +187,13 @@ export function Toggle({
     description?: string;
 }) {
     return (
-        <label className="toggle-row flex cursor-pointer items-center justify-between gap-3">
+        <label className="toggle-row flex min-h-9.5 cursor-pointer items-center justify-between gap-3 rounded-lg px-1.5 py-1 -mx-1.5 transition-colors hover:bg-[#f4f8f6] mobile:min-h-11">
             <span>
-                <span className="toggle-label block text-label text-muted">
+                <span className="toggle-label block text-control font-medium text-[#2c443c]">
                     {label}
                 </span>
                 {description && (
-                    <span className="toggle-description mt-1 block text-caption text-muted">
+                    <span className="toggle-description mt-0.5 block text-caption text-muted">
                         {description}
                     </span>
                 )}
@@ -204,10 +205,10 @@ export function Toggle({
                 className="sr-only peer"
             />
             <span
-                className="toggle-track block h-4.25 w-7.25 shrink-0 rounded-[20px] bg-[#dce4df] p-0.5 peer-checked:bg-[#508f73] peer-checked:[&>span]:translate-x-3 peer-focus-visible:ring-2 peer-focus-visible:ring-teal-700 peer-focus-visible:ring-offset-2"
+                className="toggle-track relative block h-6 w-10.5 shrink-0 rounded-full bg-[#cfd9d4] p-0.5 shadow-[inset_0_1px_2px_rgba(23,47,42,0.12)] transition-colors duration-180 peer-checked:bg-evergreen peer-checked:[&>span]:translate-x-4.5 peer-focus-visible:ring-2 peer-focus-visible:ring-evergreen peer-focus-visible:ring-offset-2 mobile:h-6.5 mobile:w-11.5 mobile:peer-checked:[&>span]:translate-x-5"
                 aria-hidden="true"
             >
-                <span className="block size-3.25 rounded-full bg-white transition-transform duration-180" />
+                <span className="block size-5 rounded-full bg-white shadow-[0_1px_3px_rgba(23,47,42,0.22)] transition-transform duration-180 mobile:size-5.5" />
             </span>
         </label>
     );
@@ -222,14 +223,15 @@ export function ErrorNotice({
 }) {
     return (
         <div
-            className="error-message flex justify-between gap-3 rounded-[7px] border border-[#efccc1] bg-[#fff3ef] px-3.5 py-3 text-control leading-[1.6] text-[#9c4936]"
+            className="error-message flex items-start justify-between gap-3 rounded-lg border border-[#efc9be] bg-[#fff4f0] px-3.5 py-3 text-control leading-[1.55] text-[#943e2c] shadow-[0_1px_2px_rgba(148,62,44,0.06)]"
             role="alert"
         >
             <span>{children}</span>
             <button
+                type="button"
                 aria-label="Dismiss error"
                 onClick={onDismiss}
-                className="self-start border-0 bg-transparent p-0 text-inherit"
+                className="-mr-1 -mt-1 grid size-8 shrink-0 place-items-center rounded-md border-0 bg-transparent text-inherit hover:bg-[#fbe3db]"
             >
                 <X size={16} />
             </button>

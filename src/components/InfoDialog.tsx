@@ -1,6 +1,21 @@
 import { Route, ShieldCheck, X } from "lucide-react";
 import type { RefObject } from "react";
 
+const HOW_STEPS = [
+    {
+        title: "Bring your route",
+        body: "Export a GPX file from your fitness app or GPS device, then choose it here. Runs, rides, and hiking routes all work.",
+    },
+    {
+        title: "Make it your own",
+        body: "Choose a layout, change the colors, and add the details you want to remember. Every change appears in the preview.",
+    },
+    {
+        title: "Give it a place",
+        body: "Download a PNG or PDF. Print at the chosen paper size with scaling set to 100%. For larger prints, 300 DPI gives the most detail; 150 DPI uses less memory. Or switch to Share for a PNG sized for an Instagram post, square image, Story, or wide image.",
+    },
+];
+
 export default function InfoDialog({
     dialogRef,
 }: {
@@ -9,64 +24,60 @@ export default function InfoDialog({
     return (
         <dialog
             ref={dialogRef}
-            className="info-dialog fixed inset-0 m-auto max-h-[calc(100%-40px)] w-[min(550px,calc(100%-30px))] overflow-y-auto rounded-[15px] border border-[#dee7e0] p-0 text-ink backdrop:bg-[#173b354d] backdrop:backdrop-blur-[3px]"
+            className="info-dialog fixed inset-0 m-auto max-h-[calc(100%-40px)] w-[min(560px,calc(100%-30px))] overflow-y-auto rounded-2xl border border-[#d8e3de] bg-white p-0 text-ink shadow-[0_24px_64px_rgba(18,41,36,0.22),0_4px_14px_rgba(18,41,36,0.08)] backdrop:bg-[#14332d]/45 backdrop:backdrop-blur-[3px]"
             aria-labelledby="info-title"
             onClick={(event) => {
                 if (event.target === event.currentTarget) dialogRef.current?.close();
             }}
         >
-            <div className="dialog-content relative p-8.5 small:px-5 small:py-6.25">
+            <div className="dialog-content relative p-8 mobile:p-6 small:px-5 small:py-6">
                 <button
-                    className="dialog-close absolute top-4.25 right-4.25 border-0 bg-transparent p-1.25 text-[#789382]"
+                    type="button"
+                    className="dialog-close absolute top-4 right-4 grid size-10 place-items-center rounded-full border-0 bg-transparent text-[#5c7368] hover:bg-[#edf3f0] hover:text-ink"
                     aria-label="Close information"
                     onClick={() => dialogRef.current?.close()}
                 >
                     <X size={20} />
                 </button>
-                <span className="dialog-icon grid size-11.5 place-items-center rounded-[11px] bg-[#edf4ef] text-[#43856b]">
-                    <Route size={24} />
+                <span className="dialog-icon grid size-11.5 place-items-center rounded-xl border border-[#d6e6de] bg-evergreen-soft text-evergreen">
+                    <Route size={22} />
                 </span>
                 <h2
                     id="info-title"
-                    className="mt-5 mb-2.5 font-display text-[28px] leading-[1.2] font-medium tracking-[-.7px] small:text-[25px]"
+                    className="mt-4.5 mb-2 font-display text-[26px] leading-[1.18] font-semibold tracking-[-.6px] text-ink small:text-[23px]"
                 >
                     Your journey, beautifully framed.
                 </h2>
                 <p className="dialog-intro text-control leading-[1.6] text-muted">
                     A few simple steps from GPS points to a personal keepsake.
                 </p>
-                <ol className="how-steps my-6 pl-5 [&>li]:my-4.25 [&>li]:pl-1.5 [&>li]:text-[#518066] [&_strong]:text-control [&_strong]:font-semibold [&_strong]:text-[#415f4d] [&_p]:mt-1.25 [&_p]:text-control [&_p]:leading-[1.7] [&_p]:text-muted">
-                    <li>
-                        <strong>Bring your route</strong>
-                        <p>
-                            Export a GPX file from your fitness app or GPS device, then choose
-                            it here. Runs, rides, and hiking routes all work.
-                        </p>
-                    </li>
-                    <li>
-                        <strong>Make it your own</strong>
-                        <p>
-                            Choose a layout, change the colors, and add the details you want
-                            to remember. Every change appears in the preview.
-                        </p>
-                    </li>
-                    <li>
-                        <strong>Give it a place</strong>
-                        <p>
-                            Download a PNG or PDF. Print at the chosen paper size with scaling
-                            set to 100%. For larger prints, 300 DPI gives the most detail; 150
-                            DPI uses less memory. Or switch to Share for a PNG sized for an
-                            Instagram post, square image, Story, or wide image.
-                        </p>
-                    </li>
+                <ol className="how-steps my-6 list-none space-y-4 p-0">
+                    {HOW_STEPS.map((step, index) => (
+                        <li key={step.title} className="flex items-start gap-3.5">
+                            <span
+                                className="mt-0.5 grid size-6.5 shrink-0 place-items-center rounded-full bg-evergreen-soft font-display text-caption font-semibold text-evergreen tabular-nums"
+                                aria-hidden="true"
+                            >
+                                {index + 1}
+                            </span>
+                            <div className="min-w-0">
+                                <strong className="block text-control font-semibold text-ink">
+                                    {step.title}
+                                </strong>
+                                <p className="mt-1 text-control leading-[1.65] text-muted">
+                                    {step.body}
+                                </p>
+                            </div>
+                        </li>
+                    ))}
                 </ol>
-                <div className="dialog-privacy flex gap-3 rounded-lg bg-[#f2f7f3] p-3.75">
-                    <ShieldCheck size={20} className="text-[#518167]" />
+                <div className="dialog-privacy flex items-start gap-3 rounded-xl border border-[#dce8e1] bg-[#f2f7f4] p-4">
+                    <ShieldCheck size={20} className="mt-0.5 text-evergreen" />
                     <div>
-                        <strong className="text-control font-medium">
+                        <strong className="text-control font-semibold text-ink">
                             Your route stays on your device.
                         </strong>
-                        <p className="mt-1.75 text-label leading-[1.7] text-muted">
+                        <p className="mt-1.25 text-label leading-[1.65] text-muted">
                             GPX files and poster settings are processed in this browser. There
                             are no accounts, analytics, or server uploads. Map tiles come from
                             OpenFreeMap, so that provider receives requests for the map area
@@ -74,7 +85,7 @@ export default function InfoDialog({
                         </p>
                     </div>
                 </div>
-                <p className="map-credits mt-4 text-caption leading-[1.7] text-muted [&_a]:underline [&_a]:underline-offset-2">
+                <p className="map-credits mt-4 text-caption leading-[1.65] text-muted [&_a]:font-medium [&_a]:text-[#3b574d] [&_a]:underline [&_a]:underline-offset-2 [&_a]:hover:text-evergreen">
                     Maps use{" "}
                     <a href="https://openfreemap.org/" target="_blank" rel="noreferrer">
                         OpenFreeMap

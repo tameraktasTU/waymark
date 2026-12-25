@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from "react";
-import type { ChangeEvent, DragEvent } from "react";
+import type { ChangeEvent, CSSProperties, DragEvent } from "react";
 import {
     ArrowUpRight,
     Check,
@@ -99,6 +99,7 @@ export default function PrintEditor() {
         (settings.timeBasis === "moving"
             ? track.movingSeconds
             : track.elapsedSeconds) !== undefined;
+    const rangeProgress = `${((settings.routeWidth - 1) / 6) * 100}%`;
 
     const updateSettings = useCallback((patch: Partial<PosterSettings>) => {
         setProject((previous) => ({
@@ -258,16 +259,16 @@ export default function PrintEditor() {
     return (
         <>
             <a
-                className="skip-link absolute top-2 left-3 z-100 translate-y-[-160%] rounded-lg border border-evergreen bg-white px-4 py-2.5 focus:translate-y-0"
+                className="skip-link absolute top-2 left-3 z-100 translate-y-[-160%] rounded-lg border border-evergreen bg-white px-4 py-2.5 text-control font-medium text-evergreen shadow-md focus:translate-y-0"
                 href="#print-studio"
             >
                 Skip to the print studio
             </a>
-            <header className="site-header border-b border-[#e6ebeb] bg-white">
-                <div className="header-inner mx-auto flex min-h-25 max-w-7xl items-center justify-between gap-6 px-10 py-4 wide:max-w-345 tablet:px-6.25 mobile:gap-4 mobile:px-5 narrow:flex-col narrow:items-stretch narrow:gap-3 small:px-3.5">
+            <header className="site-header border-b border-border-subtle bg-white shadow-[0_1px_0_rgba(23,47,42,0.03)]">
+                <div className="header-inner mx-auto flex min-h-20.5 max-w-7xl items-center justify-between gap-6 px-10 py-3.5 wide:max-w-345 tablet:px-6.25 mobile:min-h-0 mobile:gap-4 mobile:px-4 mobile:py-3.5 narrow:flex-col narrow:items-start narrow:gap-2 small:px-3.5">
                     <a
                         href="/"
-                        className="wordmark flex shrink-0 items-center gap-2.5 font-display text-[30px] font-semibold tracking-[-1.4px] no-underline mobile:gap-2 mobile:text-[27px] mobile:[&>img]:size-7.5 small:text-[25px] small:[&>img]:size-7"
+                        className="wordmark flex shrink-0 items-center gap-2.5 font-display text-[29px] font-semibold tracking-[-1.3px] text-ink no-underline transition-opacity hover:opacity-85 mobile:gap-2 mobile:text-[25px] mobile:[&>img]:size-7.5 small:text-[23px] small:[&>img]:size-7"
                         aria-label="Waymark home"
                     >
                         <img src="/favicon.svg" width="34" height="34" alt="" />
@@ -275,45 +276,55 @@ export default function PrintEditor() {
                             waymark<span className="wordmark-dot text-[#e3694b]">.</span>
                         </span>
                     </a>
-                    <div className="intro-copy min-w-0 text-right">
+                    <div className="intro-copy min-w-0 text-right narrow:text-left">
                         <h1
                             id="studio-title"
-                            className="m-0 font-display text-[clamp(18px,2vw,26px)] leading-[1.2] font-medium tracking-[-.65px] text-balance"
+                            className="m-0 font-display text-[clamp(18px,1.9vw,24px)] leading-[1.2] font-semibold tracking-[-.55px] text-balance text-ink narrow:text-[18px]"
                         >
                             Every journey deserves a place on your wall.
                         </h1>
-                        <p className="mt-1.5 text-control leading-normal text-muted">
+                        <p className="mt-0.75 text-control leading-normal text-muted narrow:mt-0.5 narrow:text-label">
                             Turn your route into a print worth keeping.
                         </p>
                     </div>
                 </div>
             </header>
 
-            <main className="main-shell mx-auto max-w-7xl px-10 pt-6 wide:max-w-345 tablet:px-6.25 mobile:px-5 mobile:pt-5 small:px-3.5">
+            <main className="main-shell mx-auto max-w-7xl px-10 pt-6 wide:max-w-345 tablet:px-6.25 mobile:px-4 mobile:pt-4 small:px-3">
                 <section
                     id="print-studio"
-                    className="studio-grid grid grid-cols-[340px_minmax(0,1fr)] items-start gap-6.25 wide:grid-cols-[365px_minmax(0,1fr)] wide:gap-8 tablet:grid-cols-[310px_minmax(0,1fr)] tablet:gap-4.5 mobile:flex mobile:flex-col"
+                    className="studio-grid grid grid-cols-[348px_minmax(0,1fr)] items-start gap-6.5 wide:grid-cols-[372px_minmax(0,1fr)] wide:gap-8 tablet:grid-cols-[316px_minmax(0,1fr)] tablet:gap-4.5 mobile:flex mobile:flex-col mobile:gap-3.5"
                     aria-label="Print studio"
                     aria-busy={exporting}
                 >
-                    <div className="mobile-upload-bar hidden mobile:-order-2 mobile:flex mobile:w-full mobile:flex-wrap mobile:items-center mobile:justify-between mobile:gap-2.5 mobile:rounded-lg mobile:border mobile:border-[#e0e7e2] mobile:bg-white mobile:px-3 mobile:py-2.5 [&>div]:flex [&>div]:items-center [&>div]:gap-1.75 [&>div]:text-label [&>div]:text-[#517160]">
-                        <div>
-                            <FileUp size={18} />
-                            <span>
-                                {isDemo ? "Bring your own route" : "Your route is ready"}
+                    <div className="mobile-upload-bar hidden mobile:-order-2 mobile:flex mobile:w-full mobile:items-center mobile:justify-between mobile:gap-3 mobile:rounded-2xl mobile:border mobile:border-border-subtle mobile:bg-white mobile:px-3.5 mobile:py-2.5 mobile:shadow-[0_1px_2px_rgba(23,47,42,0.04),0_6px_16px_rgba(23,47,42,0.03)] small:gap-2 small:px-3">
+                        <div className="flex min-w-0 items-center gap-2.5">
+                            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-evergreen-soft text-evergreen small:hidden">
+                                {isDemo ? <FileUp size={18} /> : <FileCheck2 size={18} />}
                             </span>
+                            <div className="min-w-0">
+                                <span className="block truncate text-control font-medium text-ink small:text-label">
+                                    {isDemo ? "Bring your own route" : "Your route is ready"}
+                                </span>
+                                <span className="block truncate text-caption text-muted">
+                                    {isDemo
+                                        ? "Local GPX · stays in browser"
+                                        : "GPX loaded · ready to design"}
+                                </span>
+                            </div>
                         </div>
                         <PrimaryButton
                             compact
+                            className="shrink-0"
                             onClick={() => fileInput.current?.click()}
                             disabled={importing || exporting}
                         >
                             {importing ? "Opening…" : isDemo ? "Choose GPX" : "Change file"}
                         </PrimaryButton>
                     </div>
-                    <aside className="editor-panel min-w-0 overflow-hidden rounded-xl border border-[#e1e7e7] bg-white mobile:w-full">
+                    <aside className="editor-panel min-w-0 rounded-2xl border border-border-subtle bg-white shadow-[0_1px_2px_rgba(23,47,42,0.04),0_8px_24px_rgba(23,47,42,0.035)] mobile:w-full">
                         <nav
-                            className="editor-tabs grid grid-cols-3 border-b border-[#e7ecea] px-3.75"
+                            className="editor-tabs grid grid-cols-3 rounded-t-2xl border-b border-[#e4ece8] bg-white px-2.5 mobile:sticky mobile:top-0 mobile:z-20 mobile:bg-white/95 mobile:backdrop-blur-md"
                             aria-label="Editor sections"
                         >
                             {(
@@ -325,32 +336,33 @@ export default function PrintEditor() {
                             ).map(({ id, label, icon: Icon }) => (
                                 <button
                                     key={id}
-                                    className="editor-tab flex min-h-11 items-center justify-center gap-1.75 border-0 border-b-2 border-transparent bg-white pt-3.25 pb-2.75 text-control font-medium text-muted hover:text-evergreen aria-pressed:border-evergreen aria-pressed:text-evergreen"
+                                    type="button"
+                                    className="editor-tab relative flex min-h-12 items-center justify-center gap-1.75 border-0 border-b-2 border-transparent bg-transparent px-1 pt-3 pb-2.75 text-control font-medium text-muted hover:text-ink aria-pressed:border-evergreen aria-pressed:font-semibold aria-pressed:text-evergreen mobile:min-h-12.5"
                                     aria-pressed={activeTab === id}
                                     onClick={() => setActiveTab(id)}
                                 >
-                                    <Icon size={17} />
+                                    <Icon size={17} strokeWidth={activeTab === id ? 2.1 : 1.75} />
                                     <span>{label}</span>
                                 </button>
                             ))}
                         </nav>
 
                         {error && errorSource === "import" && (
-                            <div className="editor-error px-4.5 pt-4">
+                            <div className="editor-error px-5 pt-4 mobile:px-4">
                                 <ErrorNotice onDismiss={() => setError("")}>
                                     {error}
                                 </ErrorNotice>
                             </div>
                         )}
 
-                        <div className="editor-body px-6 py-4 tablet:px-5 mobile:px-5.5 small:px-4.5">
+                        <div className="editor-body px-6 py-5 tablet:px-5 mobile:px-4.5 mobile:py-4.5 small:px-4">
                             {activeTab === "route" && (
-                                <div className="tab-content flex flex-col gap-3">
+                                <div className="tab-content flex flex-col gap-3.5">
                                     <SectionHeading title="Start with your story">
                                         Bring the route. We’ll make it a keepsake.
                                     </SectionHeading>
                                     <div
-                                        className="upload-zone flex flex-col items-center rounded-[9px] border-[1.5px] border-dashed border-[#b8d1c8] bg-[#f7faf8] px-3.75 pt-4 pb-3.5 transition-colors duration-150 data-[dragging=true]:border-evergreen data-[dragging=true]:bg-[#e4f3e9] [&>p]:mt-2 [&>p]:mb-1 [&>p]:text-label [&>p]:text-muted"
+                                        className="upload-zone flex flex-col items-center rounded-xl border-[1.5px] border-dashed border-[#b8cfc6] bg-[#f5faf7] px-4 pt-4.5 pb-4 transition-[background-color,border-color,transform] duration-150 data-[dragging=true]:scale-[1.01] data-[dragging=true]:border-evergreen data-[dragging=true]:bg-[#e4f3ec] [&>p]:mt-2.25 [&>p]:mb-0.75 [&>p]:text-label [&>p]:text-muted"
                                         data-dragging={dragging}
                                         onDragOver={(event) => {
                                             event.preventDefault();
@@ -366,11 +378,11 @@ export default function PrintEditor() {
                                         }}
                                         onDrop={fileDropped}
                                     >
-                                        <span className="upload-icon mb-3 grid size-10 place-items-center rounded-xl bg-[#e7f0e9] text-[#488772]">
+                                        <span className="upload-icon mb-3 grid size-11 place-items-center rounded-xl border border-[#d6e6de] bg-white text-evergreen shadow-[0_2px_6px_rgba(23,47,42,0.06)]">
                                             {importing ? (
-                                                <LoaderCircle size={26} className="animate-spin" />
+                                                <LoaderCircle size={24} className="animate-spin" />
                                             ) : (
-                                                <FileUp size={26} strokeWidth={1.5} />
+                                                <FileUp size={24} strokeWidth={1.65} />
                                             )}
                                         </span>
                                         <PrimaryButton
@@ -382,19 +394,19 @@ export default function PrintEditor() {
                                             {!importing && <ArrowUpRight size={16} />}
                                         </PrimaryButton>
                                         <p>or drop your file here</p>
-                                        <span className="upload-limit text-caption text-[#657c72]">
+                                        <span className="upload-limit text-caption text-muted">
                                             .gpx files, up to 20 MB
                                         </span>
                                     </div>
-                                    <div className="local-note -mt-1.75 flex items-center justify-center gap-1.5 text-caption text-muted">
-                                        <ShieldCheck size={14} />
+                                    <div className="local-note -mt-1.5 flex items-center justify-center gap-1.5 text-caption text-muted">
+                                        <ShieldCheck size={14} className="text-evergreen" />
                                         <span>Your file is read locally in your browser.</span>
                                     </div>
-                                    <div className="loaded-route flex items-center gap-2.5 rounded-[7px] bg-[#f5f8f7] p-2.75">
-                                        <div className="loaded-route-icon flex text-[#4b7a67]">
-                                            <FileCheck2 size={20} />
+                                    <div className="loaded-route flex items-center gap-3 rounded-xl border border-[#e3eae6] bg-[#f8fbf9] px-3.25 py-2.75">
+                                        <div className="loaded-route-icon grid size-9 shrink-0 place-items-center rounded-lg bg-evergreen-soft text-evergreen">
+                                            <FileCheck2 size={18} />
                                         </div>
-                                        <div className="loaded-route-name min-w-0 flex-1 [&>strong]:block [&>strong]:truncate [&>strong]:text-label [&>strong]:font-medium [&>span]:mt-1 [&>span]:block [&>span]:text-caption [&>span]:text-muted">
+                                        <div className="loaded-route-name min-w-0 flex-1 [&>strong]:block [&>strong]:truncate [&>strong]:text-label [&>strong]:font-semibold [&>strong]:text-ink [&>span]:mt-0.5 [&>span]:block [&>span]:text-caption [&>span]:text-muted">
                                             <strong title={fileName}>{fileName}</strong>
                                             <span>
                                                 {isDemo
@@ -402,18 +414,20 @@ export default function PrintEditor() {
                                                     : `${track.pointCount.toLocaleString()} GPS points · ready to design`}
                                             </span>
                                         </div>
-                                        <Check size={16} className="loaded-check text-[#3f8771]" />
+                                        <span className="grid size-6 shrink-0 place-items-center rounded-full bg-[#dff0e8] text-evergreen">
+                                            <Check size={13} strokeWidth={2.75} className="loaded-check" />
+                                        </span>
                                     </div>
-                                    <div className="route-summary -mt-1 grid grid-cols-2 [&>div]:grid [&>div]:grid-cols-[18px_1fr] [&>div]:gap-x-1.25 [&>div]:gap-y-1 [&>div]:py-1.75 [&>div+div]:border-l [&>div+div]:border-[#e3e9e5] [&>div+div]:pl-5 [&_svg]:self-center [&_svg]:text-[#81988c] [&_strong]:text-control [&_strong]:font-medium [&_span]:col-start-2 [&_span]:text-caption [&_span]:text-muted">
+                                    <div className="route-summary grid grid-cols-2 gap-2.5 [&>div]:grid [&>div]:grid-cols-[18px_1fr] [&>div]:gap-x-1.75 [&>div]:gap-y-0.5 [&>div]:rounded-xl [&>div]:border [&>div]:border-[#e5ece8] [&>div]:bg-[#fafcfb] [&>div]:px-3 [&>div]:py-2.5 [&_svg]:self-center [&_svg]:text-evergreen/75 [&_strong]:text-control [&_strong]:font-semibold [&_strong]:text-ink [&_strong]:tabular-nums [&_span]:col-start-2 [&_span]:text-caption [&_span]:text-muted">
                                         <div>
-                                            <Route size={16} />
+                                            <Route size={15} />
                                             <strong>
                                                 {formatTrackStats(track, settings.units).distance}
                                             </strong>
                                             <span>Distance</span>
                                         </div>
                                         <div>
-                                            <Mountain size={16} />
+                                            <Mountain size={15} />
                                             <strong>
                                                 {track.elevationGainM !== undefined
                                                     ? `${Math.round(track.elevationGainM * (settings.units === "imperial" ? 3.28084 : 1))} ${settings.units === "imperial" ? "ft" : "m"}`
@@ -432,7 +446,7 @@ export default function PrintEditor() {
                                             onChange={changeUnits}
                                         />
                                     </FieldGroup>
-                                    <p className="small-help -mt-2 text-caption leading-[1.6] text-muted">
+                                    <p className="small-help -mt-1.5 text-caption leading-[1.55] text-muted">
                                         Change units before editing your statistics; switching units
                                         restores the calculated values.
                                     </p>
@@ -452,7 +466,7 @@ export default function PrintEditor() {
                             )}
 
                             {activeTab === "design" && (
-                                <div className="tab-content flex flex-col gap-3">
+                                <div className="tab-content flex flex-col gap-4">
                                     <SectionHeading title="Find your look">
                                         A little color. A whole lot of you.
                                     </SectionHeading>
@@ -466,8 +480,8 @@ export default function PrintEditor() {
                                             updateSettings({ palette, colors })
                                         }
                                     />
-                                    <div className="field-group flex min-w-0 flex-col gap-1.5 [&>label]:text-label [&>label]:font-medium [&>label]:text-[#55665d] mobile:[&>label]:text-control">
-                                        <div className="field-label-row flex items-center justify-between gap-2 [&_label]:text-label [&_label]:font-medium [&_label]:text-[#55665d] mobile:[&_label]:text-control [&>svg]:text-label [&>svg]:text-[#8a9890]">
+                                    <div className="field-group flex min-w-0 flex-col gap-1.75">
+                                        <div className="field-label-row flex items-center justify-between gap-2 [&_label]:text-label [&_label]:font-medium [&_label]:text-[#3b5248] mobile:[&_label]:text-control [&>svg]:text-muted">
                                             <label>Make it your own</label>
                                             <SlidersHorizontal size={14} />
                                         </div>
@@ -476,15 +490,16 @@ export default function PrintEditor() {
                                             onChange={updateColor}
                                         />
                                     </div>
-                                    <div className="field-group flex min-w-0 flex-col gap-1.5 [&>label]:text-label [&>label]:font-medium [&>label]:text-[#55665d] mobile:[&>label]:text-control">
-                                        <div className="field-label-row flex items-center justify-between gap-2 [&_label]:text-label [&_label]:font-medium [&_label]:text-[#55665d] mobile:[&_label]:text-control [&>svg]:text-label [&>svg]:text-[#8a9890]">
+                                    <div className="field-group flex min-w-0 flex-col gap-1">
+                                        <div className="field-label-row flex items-center justify-between gap-2 [&_label]:text-label [&_label]:font-medium [&_label]:text-[#3b5248] mobile:[&_label]:text-control">
                                             <label htmlFor="route-width">Route thickness</label>
-                                            <span className="field-value text-label text-muted">
+                                            <span className="field-value rounded-md bg-[#eef3f1] px-2 py-0.5 text-caption font-semibold text-ink tabular-nums">
                                                 {settings.routeWidth}
                                             </span>
                                         </div>
                                         <input
-                                            className="mt-2 mb-1 h-1 w-full accent-[#3d8871]"
+                                            className="studio-range"
+                                            style={{ "--range-progress": rangeProgress } as CSSProperties}
                                             id="route-width"
                                             type="range"
                                             min="1"
@@ -498,7 +513,7 @@ export default function PrintEditor() {
                                             }
                                         />
                                     </div>
-                                    <div className="toggle-group flex flex-col gap-2.5">
+                                    <div className="toggle-group flex flex-col gap-1 border-t border-[#ebf0ed] pt-3">
                                         <Toggle
                                             label="Start & finish markers"
                                             checked={settings.showMarkers}
@@ -522,7 +537,7 @@ export default function PrintEditor() {
                             )}
 
                             {activeTab === "details" && (
-                                <div className="tab-content flex flex-col gap-3">
+                                <div className="tab-content flex flex-col gap-3.5">
                                     <SectionHeading title="More than a line on a map">
                                         Put the memory into words.
                                     </SectionHeading>
@@ -547,8 +562,8 @@ export default function PrintEditor() {
                                         placeholder="Add the date"
                                         maxLength={45}
                                     />
-                                    <div className="details-rule -my-px h-px bg-[#e7ece8]" />
-                                    <div className="toggle-group flex flex-col gap-2.5">
+                                    <div className="details-rule my-0.5 h-px bg-[#e7edea]" />
+                                    <div className="toggle-group flex flex-col gap-1">
                                         <Toggle
                                             label="Show date"
                                             checked={settings.showDate}
@@ -620,7 +635,7 @@ export default function PrintEditor() {
                                                 }
                                                 maxLength={25}
                                             />
-                                            <p className="small-help -mt-2 text-caption leading-[1.6] text-muted">
+                                            <p className="small-help -mt-1.5 text-caption leading-[1.55] text-muted">
                                                 {!timingAvailable
                                                     ? "This GPX has missing or invalid timestamps. Enter your own duration and pace or speed."
                                                     : settings.timeBasis === "moving"
@@ -635,13 +650,13 @@ export default function PrintEditor() {
                             )}
                         </div>
 
-                        <div className="download-panel border-t border-[#e7ede8] bg-[#fcfdfc] px-6 pt-4 pb-3.5 tablet:px-5 mobile:px-5.5 small:px-4.5">
-                            <div className="download-heading mb-3 flex items-center gap-2 [&>svg]:text-[#5c8871] [&>h2]:m-0 [&>h2]:font-display [&>h2]:text-[17px] [&>h2]:font-medium">
-                                <Download size={18} />
+                        <div className="download-panel rounded-b-2xl border-t border-[#e1e9e5] bg-[#f6f9f8] px-6 pt-4.5 pb-4 tablet:px-5 mobile:px-4.5 small:px-4">
+                            <div className="download-heading mb-3 flex items-center gap-2 [&>svg]:text-evergreen [&>h2]:m-0 [&>h2]:font-display [&>h2]:text-[17px] [&>h2]:font-semibold [&>h2]:text-ink">
+                                <Download size={17} />
                                 <h2>{sharing ? "Ready to share" : "Ready for your wall"}</h2>
                             </div>
                             {!sharing && (
-                                <div className="export-options grid grid-cols-[1fr_106px] items-center gap-2.25">
+                                <div className="export-options grid grid-cols-[1fr_108px] items-center gap-2">
                                     <SegmentedControl<ExportFormat>
                                         className="format-control"
                                         label="Download format"
@@ -669,13 +684,13 @@ export default function PrintEditor() {
                                     </SelectControl>
                                 </div>
                             )}
-                            <p className="export-dimensions mt-2 mb-2.5 flex flex-wrap justify-between gap-1.75 text-control text-muted">
-                                <span>
+                            <p className="export-dimensions mt-2.5 mb-3 flex flex-wrap items-baseline justify-between gap-2 text-control text-muted">
+                                <span className="font-medium">
                                     {sharing
                                         ? `${shareSize.name} · PNG`
                                         : `${dimensions.widthMm / 10} × ${dimensions.heightMm / 10} cm`}
                                 </span>
-                                <span className="text-[18px] leading-normal font-semibold tabular-nums">
+                                <span className="font-display text-[17px] leading-normal font-semibold text-ink tabular-nums">
                                     {pixelWidth.toLocaleString()} × {pixelHeight.toLocaleString()}{" "}
                                     px
                                 </span>
@@ -703,7 +718,7 @@ export default function PrintEditor() {
                                             : "Download print"}
                             </PrimaryButton>
                             <p
-                                className="download-status mt-2 min-h-3.5 text-center text-caption leading-[1.6] text-muted wrap-anywhere"
+                                className="download-status mt-2.25 min-h-4 text-center text-caption leading-[1.55] text-muted wrap-anywhere"
                                 role="status"
                             >
                                 {exporting
@@ -731,7 +746,7 @@ export default function PrintEditor() {
                     </aside>
 
                     <div className="preview-column sticky top-5 min-w-0 mobile:static mobile:-order-1 mobile:w-full">
-                        <div className="preview-panel overflow-hidden rounded-xl border border-[#e0e6e6] bg-white">
+                        <div className="preview-panel overflow-hidden rounded-2xl border border-border-subtle bg-white shadow-[0_1px_2px_rgba(23,47,42,0.04),0_8px_24px_rgba(23,47,42,0.035)]">
                             <FormatControls
                                 settings={settings}
                                 onChange={(patch) => {
@@ -740,7 +755,7 @@ export default function PrintEditor() {
                                 }}
                             />
                             <div
-                                className="preview-stage group relative flex min-h-135.5 flex-col items-center justify-center bg-studio px-11 pt-16 pb-3.75 wide:min-h-147.5 tablet:min-h-127.5 tablet:px-6.25 mobile:min-h-0 mobile:px-9.5 mobile:pb-4 small:px-6.25 small:pb-3.5"
+                                className="preview-stage group relative flex min-h-138 flex-col items-center justify-center border-t border-[#e1e9e6] px-11 pt-15 pb-4.5 wide:min-h-150 tablet:min-h-128 tablet:px-6.5 mobile:min-h-0 mobile:px-8 mobile:pt-15 mobile:pb-4 small:px-5 small:pt-14 small:pb-3.5"
                                 data-orientation={
                                     (
                                         sharing
@@ -754,15 +769,15 @@ export default function PrintEditor() {
                             >
                                 <button
                                     type="button"
-                                    className="fit-button absolute top-3 right-3 z-10 flex min-h-8 items-center gap-1.5 rounded-[5px] border-0 bg-[#f3f6f4] px-2.5 py-1.5 text-caption text-[#7a8f82] hover:bg-[#e9f3ed] hover:text-evergreen"
+                                    className="fit-button absolute top-3.25 right-3.25 z-10 flex min-h-9 items-center gap-1.5 rounded-full border border-[#d4dfdb] bg-white/92 px-3 py-1.5 text-caption font-medium text-[#24423a] shadow-[0_2px_8px_rgba(23,47,42,0.08)] backdrop-blur-xs hover:border-evergreen/45 hover:bg-white hover:text-evergreen active:scale-[0.98] mobile:top-2.75 mobile:right-2.75 mobile:min-h-9.5 mobile:px-3.25"
                                     onClick={() => setFitRequest((value) => value + 1)}
                                     title="Center the route on the map"
                                 >
-                                    <Maximize2 size={15} />
+                                    <Maximize2 size={14} />
                                     <span>Fit route</span>
                                 </button>
                                 <div
-                                    className="poster-holder w-87 max-w-full shadow-[0_12px_22px_#30474a13,0_2px_3px_#30474a15] wide:w-98 mobile:w-70 group-data-[orientation=landscape]:w-122.5 mobile:group-data-[orientation=landscape]:w-105"
+                                    className="poster-holder w-88 max-w-full shadow-[0_2px_4px_rgba(23,42,40,0.06),0_12px_28px_rgba(23,42,40,0.12),0_26px_52px_-12px_rgba(23,42,40,0.14)] wide:w-98 mobile:w-72 group-data-[orientation=landscape]:w-124 mobile:group-data-[orientation=landscape]:w-105"
                                     data-testid="poster-preview"
                                 >
                                     <PosterPreview
@@ -776,7 +791,7 @@ export default function PrintEditor() {
                                 </div>
                                 {mapStatus === "error" && (
                                     <div
-                                        className="map-error-note mt-3.5 flex flex-col gap-2 rounded-md bg-[#fff3ef] px-3 py-2.5 text-center text-label text-[#964b3a] [&>button]:rounded-sm [&>button]:border [&>button]:border-[#e6c7bb] [&>button]:bg-white [&>button]:p-1.75 [&>button]:text-inherit"
+                                        className="map-error-note mt-4 flex flex-col gap-2 rounded-lg border border-[#efc9be] bg-[#fff4f0] px-3.5 py-2.5 text-center text-label text-[#943e2c] [&>button]:min-h-9 [&>button]:rounded-md [&>button]:border [&>button]:border-[#e6c4b8] [&>button]:bg-white [&>button]:px-3 [&>button]:py-1.5 [&>button]:font-medium [&>button]:text-inherit [&>button]:hover:bg-[#fff9f7]"
                                         role="status"
                                     >
                                         <span>
@@ -784,6 +799,7 @@ export default function PrintEditor() {
                                             again.
                                         </span>
                                         <button
+                                            type="button"
                                             onClick={() => {
                                                 setMapStatus("loading");
                                                 setMapRetry((value) => value + 1);
@@ -793,23 +809,28 @@ export default function PrintEditor() {
                                         </button>
                                     </div>
                                 )}
-                                <div className="preview-hint mt-5 flex items-center justify-center gap-1.5 text-center text-caption leading-normal text-muted">
+                                <div className="preview-hint mt-5 flex items-center justify-center gap-1.5 text-center text-caption leading-normal font-medium text-muted mobile:mt-4">
                                     <Map size={13} />
-                                    <span>Drag to frame. Scroll to zoom.</span>
+                                    <span className="hint-pointer">
+                                        Drag to frame. Scroll to zoom.
+                                    </span>
+                                    <span className="hint-touch">
+                                        Drag to frame. Pinch to zoom.
+                                    </span>
                                 </div>
                             </div>
-                            <div className="preview-footnote grid grid-cols-2 items-center gap-x-4 gap-y-2 border-t border-[#e0e6e6] px-5.75 py-3.5 font-sans text-caption font-normal text-muted tablet:px-4.25 mobile:py-2.75 small:gap-x-3 small:px-3.25">
-                                <span className="flex items-center gap-1.5">
-                                    <Layers3 size={14} />
+                            <div className="preview-footnote flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 border-t border-[#e1e9e6] bg-white px-5.5 py-3 font-sans text-caption font-normal text-muted tablet:px-4.25 mobile:px-4 mobile:py-2.5 small:gap-x-2.5 small:px-3">
+                                <span className="flex items-center gap-1.75">
+                                    <Layers3 size={14} className="text-evergreen/80" />
                                     {sharing
-                                        ? sharing && settings.shareSize === "story"
+                                        ? settings.shareSize === "story"
                                             ? "Space for Story controls above and below."
                                             : "Sized for sharing. Ready for your feed."
                                         : "Designed to look as good on paper."}
                                 </span>
                                 <button
                                     type="button"
-                                    className="how-button inline-flex min-h-9 items-center gap-1.5 justify-self-end border-0 bg-transparent p-0 text-left hover:text-evergreen"
+                                    className="how-button inline-flex min-h-9 items-center gap-1.5 rounded-md border-0 bg-transparent px-2 py-1 -mx-2 font-medium text-[#3b5248] hover:bg-evergreen-soft/60 hover:text-evergreen"
                                     onClick={() => infoDialog.current?.showModal()}
                                 >
                                     <Info size={14} />
@@ -817,7 +838,6 @@ export default function PrintEditor() {
                                 </button>
                             </div>
                         </div>
-
                     </div>
                 </section>
                 <input
@@ -832,7 +852,7 @@ export default function PrintEditor() {
                 />
             </main>
 
-            <footer className="site-footer mx-auto mt-7.5 grid max-w-300 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3.75 border-t border-[#e8eded] pt-6 pb-7 text-caption text-muted wide:max-w-325 tablet:mx-6.25 mobile:mx-5 mobile:mt-6.25 mobile:pt-5 mobile:pb-5.75 narrow:grid-cols-1 narrow:gap-2.5 narrow:text-center small:mx-3.5">
+            <footer className="site-footer mx-auto mt-8 grid max-w-300 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3.75 border-t border-border-subtle pt-5.5 pb-7 text-caption text-muted wide:max-w-325 tablet:mx-6.25 mobile:mx-4 mobile:mt-6 mobile:pt-5 mobile:pb-6 narrow:grid-cols-1 narrow:gap-2 narrow:text-center small:mx-3">
                 <span>For the journeys that stay with you.</span>
                 <span className="footer-credit flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center">
                     <span>Created by Tamer Aktas</span>
@@ -841,7 +861,7 @@ export default function PrintEditor() {
                         href="https://github.com/tameraktasTU/waymark"
                         target="_blank"
                         rel="noreferrer"
-                        className="underline underline-offset-2 hover:text-evergreen"
+                        className="font-medium text-[#3b5248] underline underline-offset-2 hover:text-evergreen"
                     >
                         GitHub
                     </a>
