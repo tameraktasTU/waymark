@@ -85,7 +85,7 @@ export default function InfoDialog({
                         </p>
                     </div>
                 </div>
-                <p className="map-credits mt-4 text-caption leading-[1.65] text-muted [&_a]:font-medium [&_a]:text-[#3b574d] [&_a]:underline [&_a]:underline-offset-2 [&_a]:hover:text-evergreen">
+                <p className="map-credits mt-4 text-caption leading-[1.65] text-muted [&_a]:font-medium [&_a]:text-ink-soft [&_a]:underline [&_a]:underline-offset-2 [&_a]:hover:text-evergreen">
                     Maps use{" "}
                     <a href="https://openfreemap.org/" target="_blank" rel="noreferrer">
                         OpenFreeMap
@@ -104,7 +104,7 @@ export default function InfoDialog({
                     </a>
                     .
                 </p>
-                <p className="mt-3 border-t border-border-hairline pt-3 text-caption text-muted [&_a]:font-medium [&_a]:text-[#3b574d] [&_a]:underline [&_a]:underline-offset-2 [&_a]:hover:text-evergreen">
+                <p className="mt-3 border-t border-border-hairline pt-3 text-caption text-muted [&_a]:font-medium [&_a]:text-ink-soft [&_a]:underline [&_a]:underline-offset-2 [&_a]:hover:text-evergreen">
                     Created by Tamer Aktas ·{" "}
                     <a
                         href="https://github.com/tameraktasTU/waymark"

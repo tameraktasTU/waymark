@@ -60,7 +60,7 @@ type EditorTab = "route" | "design" | "details";
 type ExportFormat = "pdf" | "png";
 
 const stagePillButton =
-    "rounded-full border border-border-strong bg-white/92 text-[#24423a] shadow-[0_2px_8px_rgba(23,47,42,0.08)] backdrop-blur-xs hover:border-evergreen/45 hover:bg-white hover:text-evergreen active:scale-[0.98]";
+    "rounded-full border border-border-strong bg-white/92 text-[#24423a] shadow-[0_2px_8px_rgba(23,47,42,0.08)] backdrop-blur-xs hover:border-evergreen/45 hover:bg-white hover:text-evergreen active:scale-98";
 
 function initialProject() {
     const track = createDemoTrack();
@@ -267,6 +267,7 @@ export default function PrintEditor() {
             });
             setDownloaded(true);
         } catch (caught) {
+            setMobilePreviewExpanded(false);
             setError(
                 caught instanceof Error
                     ? caught.message
@@ -394,7 +395,7 @@ export default function PrintEditor() {
                                         Bring the route. We’ll make it a keepsake.
                                     </SectionHeading>
                                     <div
-                                        className="upload-zone flex flex-col items-center rounded-xl border-[1.5px] border-dashed border-[#b8cfc6] bg-[#f5faf7] px-4 pt-4 pb-3.5 transition-[background-color,border-color,transform] duration-150 data-[dragging=true]:scale-[1.01] data-[dragging=true]:border-evergreen data-[dragging=true]:bg-[#e4f3ec] [&>p]:mt-2 [&>p]:mb-0.5 [&>p]:text-label [&>p]:text-muted"
+                                        className="upload-zone flex flex-col items-center rounded-xl border-[1.5px] border-dashed border-[#b8cfc6] bg-[#f5faf7] px-4 pt-4 pb-3.5 transition-[background-color,border-color,transform] duration-150 data-[dragging=true]:scale-101 data-[dragging=true]:border-evergreen data-[dragging=true]:bg-[#e4f3ec] [&>p]:mt-2 [&>p]:mb-0.5 [&>p]:text-label [&>p]:text-muted"
                                         data-dragging={dragging}
                                         onDragOver={(event) => {
                                             event.preventDefault();

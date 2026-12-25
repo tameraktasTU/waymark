@@ -42,7 +42,7 @@ export function StepButton(props: ButtonProps) {
     return (
         <button
             {...props}
-            className="next-step mt-1 flex min-h-11 items-center justify-center gap-2 rounded-lg border border-[#cfe0d8] bg-[#f4f9f6] px-3.5 py-2.5 text-control font-medium text-[#1c6154] shadow-[0_1px_2px_rgba(23,47,42,0.03)] hover:border-[#adc9bc] hover:bg-[#eaf3ee] active:scale-[0.99] mobile:min-h-12"
+            className="next-step mt-1 flex min-h-11 items-center justify-center gap-2 rounded-lg border border-[#cfe0d8] bg-[#f4f9f6] px-3.5 py-2.5 text-control font-medium text-[#1c6154] shadow-[0_1px_2px_rgba(23,47,42,0.03)] hover:border-[#adc9bc] hover:bg-[#eaf3ee] active:scale-99 mobile:min-h-12"
         />
     );
 }

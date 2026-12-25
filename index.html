@@ -14,18 +14,19 @@
 
 <body>
   <div id="root">
-    <main class="flex min-h-[70vh] flex-col items-center justify-center gap-3">
+    <main class="flex min-h-full flex-col items-center justify-center gap-3 p-6 text-center">
       <img src="/favicon.svg" width="42" height="42" alt="" />
       <h1 class="m-0 font-display text-3xl">Waymark</h1>
-      <p class="text-muted">Opening your print studio…</p>
+      <p class="loading-text text-muted">Opening your print studio…</p>
+      <noscript>
+        <style>.loading-text { display: none; }</style>
+        <p class="mx-auto max-w-137.5 text-muted">
+          Enable JavaScript to create your print. GPX editing and downloads happen
+          in your browser.
+        </p>
+      </noscript>
     </main>
   </div>
-  <noscript>
-    <p class="mx-auto max-w-137.5 p-6 text-center">
-      Enable JavaScript to create your print. GPX editing and downloads happen
-      in your browser.
-    </p>
-  </noscript>
   <script type="module" src="/src/main.tsx"></script>
 </body>
 

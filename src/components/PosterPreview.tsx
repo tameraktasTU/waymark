@@ -127,7 +127,7 @@ export default function PosterPreview({ track, settings, fitRequest, onViewChang
             frame = requestAnimationFrame(() => {
                 if (!map || disposed || !container.clientWidth) return;
                 const normalizedZoom = map.getZoom() - Math.log2(scaleRef.current);
-                scaleRef.current = container.clientWidth / layoutRef.current.map.width;
+                scaleRef.current = Math.max(container.clientWidth / layoutRef.current.map.width, 0.1);
                 map.setMaxZoom(22 + Math.log2(scaleRef.current));
                 map.resize();
                 map.jumpTo({ zoom: normalizedZoom + Math.log2(scaleRef.current) });
@@ -168,7 +168,7 @@ export default function PosterPreview({ track, settings, fitRequest, onViewChang
             const map = mapRef.current;
             const container = containerRef.current;
             if (!map || !container?.clientWidth) return;
-            scaleRef.current = container.clientWidth / layoutRef.current.map.width;
+            scaleRef.current = Math.max(container.clientWidth / layoutRef.current.map.width, 0.1);
             map.setMaxZoom(22 + Math.log2(scaleRef.current));
             map.resize();
             updateMapStyle(map, settingsRef.current, scaleRef.current);
