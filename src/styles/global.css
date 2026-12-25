@@ -61,10 +61,6 @@
     font-size: var(--text-body);
     overflow: hidden;
     overscroll-behavior: none;
-    padding-top: env(safe-area-inset-top);
-    padding-left: env(safe-area-inset-left);
-    padding-right: env(safe-area-inset-right);
-    padding-bottom: env(safe-area-inset-bottom);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -110,6 +106,25 @@
   }
   svg {
     flex-shrink: 0;
+  }
+}
+
+/* Keep edge surfaces full-bleed while clearing notches and home indicators. */
+.app-shell {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+.site-header {
+  padding-top: env(safe-area-inset-top);
+}
+
+@media (max-width: 760px) {
+  .download-panel {
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+  }
+  .editor-tabs[data-expanded="true"] {
+    padding-bottom: env(safe-area-inset-bottom);
   }
 }
 

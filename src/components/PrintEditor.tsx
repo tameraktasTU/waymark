@@ -184,6 +184,7 @@ export default function PrintEditor() {
     const fileDropped = (event: DragEvent<HTMLDivElement>) => {
         event.preventDefault();
         setDragging(false);
+        if (importing || exporting) return;
         if (event.dataTransfer.files.length > 1) {
             setErrorSource("import");
             setError("Choose one GPX file at a time.");
@@ -284,7 +285,7 @@ export default function PrintEditor() {
     return (
         <div className="app-shell flex h-dvh flex-col overflow-hidden bg-surface">
             <a
-                className="skip-link absolute top-2 left-3 z-100 -translate-y-[160%] rounded-lg border border-evergreen bg-white px-4 py-2.5 text-control font-medium text-evergreen shadow-md focus:translate-y-0"
+                className="skip-link absolute top-2 left-3 z-100 translate-y-[-160%] rounded-lg border border-evergreen bg-white px-4 py-2.5 text-control font-medium text-evergreen shadow-md focus:translate-y-0"
                 href="#print-studio"
             >
                 Skip to the print studio
@@ -355,6 +356,7 @@ export default function PrintEditor() {
                     >
                         <nav
                             className="editor-tabs grid shrink-0 grid-cols-3 border-b border-border-hairline bg-white px-2.5"
+                            data-expanded={mobilePreviewExpanded}
                             aria-label="Editor sections"
                         >
                             {(
@@ -399,7 +401,7 @@ export default function PrintEditor() {
                                         data-dragging={dragging}
                                         onDragOver={(event) => {
                                             event.preventDefault();
-                                            setDragging(true);
+                                            if (!importing && !exporting) setDragging(true);
                                         }}
                                         onDragLeave={(event) => {
                                             if (
@@ -491,6 +493,7 @@ export default function PrintEditor() {
                                         <TextButton
                                             className="example-button justify-center"
                                             onClick={useExample}
+                                            disabled={importing || exporting}
                                         >
                                             Try the example route
                                         </TextButton>
