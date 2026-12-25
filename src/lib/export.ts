@@ -1,5 +1,5 @@
-import { Map as LibreMap, setWorkerUrl } from 'maplibre-gl';
-import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
+import { Map as LibreMap } from 'maplibre-gl';
+import './map-worker';
 import { PDFDocument, rgb, type PDFFont } from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
 import { createMapStyle, crossesDateline } from './map-style';
@@ -7,8 +7,6 @@ import { browserTextSize, fittedTextSize, getPosterLayout, loadPosterFonts, meas
 import { exportPixelDimensions, paperDimensions } from './presets';
 import { withPngDpi } from './png';
 import type { GpxTrack, MapView, PosterSettings } from './types';
-
-setWorkerUrl(workerUrl);
 
 interface ExportOptions {
     track: GpxTrack;

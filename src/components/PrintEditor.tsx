@@ -59,6 +59,9 @@ import type {
 type EditorTab = "route" | "design" | "details";
 type ExportFormat = "pdf" | "png";
 
+const stagePillButton =
+    "rounded-full border border-border-strong bg-white/92 text-[#24423a] shadow-[0_2px_8px_rgba(23,47,42,0.08)] backdrop-blur-xs hover:border-evergreen/45 hover:bg-white hover:text-evergreen active:scale-[0.98]";
+
 function initialProject() {
     const track = createDemoTrack();
     return {
@@ -159,7 +162,6 @@ export default function PrintEditor() {
             mapView.current = undefined;
             setIsDemo(false);
             setFileName(file.name);
-            setFitRequest((value) => value + 1);
             setDownloaded(false);
         } catch (caught) {
             if (sequence === importSequence.current) {
@@ -200,7 +202,6 @@ export default function PrintEditor() {
         setImporting(false);
         setDownloaded(false);
         mapView.current = undefined;
-        setFitRequest((value) => value + 1);
     };
 
     const changeUnits = (units: Units) => {
@@ -330,7 +331,7 @@ export default function PrintEditor() {
                         </PrimaryButton>
                         <button
                             type="button"
-                            className="grid size-9 place-items-center rounded-lg border border-border-subtle bg-white text-[#3b5248] hover:border-[#b2c7be] hover:bg-evergreen-soft/50 hover:text-evergreen"
+                            className="grid size-9 place-items-center rounded-lg border border-border-subtle bg-white text-ink-soft hover:border-[#b2c7be] hover:bg-evergreen-soft/50 hover:text-evergreen"
                             aria-label="How it works"
                             title="How it works"
                             onClick={() => infoDialog.current?.showModal()}
@@ -528,7 +529,7 @@ export default function PrintEditor() {
                                         label="Route thickness"
                                         htmlFor="route-width"
                                         aside={
-                                            <span className="field-value rounded-md bg-[#eef3f1] px-2 py-0.5 text-caption font-semibold text-ink tabular-nums">
+                                            <span className="field-value rounded-md bg-control-track px-2 py-0.5 text-caption font-semibold text-ink tabular-nums">
                                                 {settings.routeWidth}
                                             </span>
                                         }
@@ -806,7 +807,7 @@ export default function PrintEditor() {
                                 <div className="absolute top-2.75 right-2.75 z-10 flex items-center gap-1.5 mobile:top-2 mobile:right-2">
                                     <button
                                         type="button"
-                                        className="fit-button flex min-h-8.5 items-center gap-1.5 rounded-full border border-border-strong bg-white/92 px-3 py-1 text-caption font-medium text-[#24423a] shadow-[0_2px_8px_rgba(23,47,42,0.08)] backdrop-blur-xs hover:border-evergreen/45 hover:bg-white hover:text-evergreen active:scale-[0.98] mobile:min-h-8 mobile:px-2.5"
+                                        className={`fit-button flex min-h-8.5 items-center gap-1.5 px-3 py-1 text-caption font-medium mobile:min-h-8 mobile:px-2.5 ${stagePillButton}`}
                                         onClick={() => setFitRequest((value) => value + 1)}
                                         title="Center the route on the map"
                                     >
@@ -815,7 +816,7 @@ export default function PrintEditor() {
                                     </button>
                                     <button
                                         type="button"
-                                        className="hidden min-h-8 min-w-8 items-center justify-center rounded-full border border-border-strong bg-white/92 text-[#24423a] shadow-[0_2px_8px_rgba(23,47,42,0.08)] backdrop-blur-xs hover:border-evergreen/45 hover:bg-white hover:text-evergreen active:scale-[0.98] mobile:inline-flex"
+                                        className={`hidden min-h-8 min-w-8 items-center justify-center mobile:inline-flex ${stagePillButton}`}
                                         aria-label={
                                             mobilePreviewExpanded
                                                 ? "Collapse preview"
@@ -877,7 +878,7 @@ export default function PrintEditor() {
                                 </span>
                                 <button
                                     type="button"
-                                    className="how-button inline-flex min-h-8 items-center gap-1.5 rounded-md border-0 bg-transparent px-2 py-1 -mx-2 font-medium text-[#3b5248] hover:bg-evergreen-soft/60 hover:text-evergreen"
+                                    className="how-button inline-flex min-h-8 items-center gap-1.5 rounded-md border-0 bg-transparent px-2 py-1 -mx-2 font-medium text-ink-soft hover:bg-evergreen-soft/60 hover:text-evergreen"
                                     onClick={() => infoDialog.current?.showModal()}
                                 >
                                     <Info size={14} />
@@ -908,7 +909,7 @@ export default function PrintEditor() {
                         href="https://github.com/tameraktasTU/waymark"
                         target="_blank"
                         rel="noreferrer"
-                        className="font-medium text-[#3b5248] underline underline-offset-2 hover:text-evergreen"
+                        className="font-medium text-ink-soft underline underline-offset-2 hover:text-evergreen"
                     >
                         GitHub
                     </a>

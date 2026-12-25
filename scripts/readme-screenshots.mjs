@@ -37,7 +37,7 @@ async function waitForArtwork(page) {
     await page.waitForTimeout(500);
 }
 
-async function capture(page, filename, { endAtPreview = false } = {}) {
+async function capture(page, filename) {
     await waitForArtwork(page);
     await page.getByRole('button', { name: 'Fit route', exact: true }).click();
     await waitForArtwork(page);
@@ -49,11 +49,7 @@ async function capture(page, filename, { endAtPreview = false } = {}) {
         if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
         window.scrollTo({ top: 0, behavior: 'instant' });
     });
-    const preview = endAtPreview ? await page.locator('.preview-panel').boundingBox() : null;
-    const framing = preview
-        ? { clip: { x: 0, y: 0, width: page.viewportSize().width, height: Math.ceil(preview.y + preview.height + 12) } }
-        : { fullPage: true };
-    await page.screenshot({ path: path.join(outputDir, filename), ...framing, animations: 'disabled' });
+    await page.screenshot({ path: path.join(outputDir, filename), animations: 'disabled' });
     console.log(`Saved docs/screenshots/${filename}`);
 }
 
@@ -76,11 +72,12 @@ try {
     await desktop.close();
 
     const mobile = await openStudio({
-        viewport: { width: 390, height: 1100 },
+        viewport: { width: 390, height: 844 },
         isMobile: true,
         hasTouch: true,
     });
-    await capture(mobile, 'studio-mobile.png', { endAtPreview: true });
+    await mobile.getByRole('button', { name: 'Design', exact: true }).click();
+    await capture(mobile, 'studio-mobile.png');
     await mobile.close();
     assert.deepEqual(runtimeErrors, [], 'Screenshot sessions must have no JavaScript errors');
 } finally {

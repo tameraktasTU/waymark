@@ -1,12 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Map as LibreMap, setWorkerUrl } from 'maplibre-gl';
-import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
+import { Map as LibreMap } from 'maplibre-gl';
+import '../lib/map-worker';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { createMapStyle, crossesDateline, updateMapStyle } from '../lib/map-style';
 import { browserTextSize, getPosterLayout, loadPosterFonts, measurePosterText } from '../lib/poster-layout';
 import type { MapView, PosterPreviewProps } from '../lib/types';
-
-setWorkerUrl(workerUrl);
 
 export default function PosterPreview({ track, settings, fitRequest, onViewChange, onStatusChange }: PosterPreviewProps) {
     const containerRef = useRef<HTMLDivElement>(null);
@@ -19,6 +17,7 @@ export default function PosterPreview({ track, settings, fitRequest, onViewChang
     const [errorMessage, setErrorMessage] = useState('');
     const scaleRef = useRef(1);
     const measureRef = useRef<CanvasRenderingContext2D | null>(null);
+    const prevFitRequestRef = useRef(fitRequest);
     const layout = useMemo(() => getPosterLayout(settings, measurePosterText(fontsReady ? measureRef.current : null)), [settings, fontsReady]);
     const layoutRef = useRef(layout);
     const layoutKey = `${layout.width}:${layout.height}:${layout.map.x}:${layout.map.y}:${layout.map.width}:${layout.map.height}`;
@@ -30,11 +29,17 @@ export default function PosterPreview({ track, settings, fitRequest, onViewChang
 
     useEffect(() => {
         let cancelled = false;
-        measureRef.current = document.createElement('canvas').getContext('2d');
+        const canvas = document.createElement('canvas');
+        measureRef.current = canvas.getContext('2d');
         void loadPosterFonts().then(() => {
             if (!cancelled) setFontsReady(true);
         });
-        return () => { cancelled = true; measureRef.current = null; };
+        return () => {
+            cancelled = true;
+            measureRef.current = null;
+            canvas.width = 1;
+            canvas.height = 1;
+        };
     }, []);
 
     useEffect(() => {
@@ -147,6 +152,8 @@ export default function PosterPreview({ track, settings, fitRequest, onViewChang
     }, [settings.colors.background, settings.colors.land, settings.colors.water, settings.colors.roads, settings.colors.text, settings.colors.route, settings.routeWidth, settings.showMarkers, settings.showMapLabels]);
 
     useEffect(() => {
+        if (prevFitRequestRef.current === fitRequest) return;
+        prevFitRequestRef.current = fitRequest;
         const map = mapRef.current;
         const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (map) map.fitBounds(track.bounds, { padding: 48 * scaleRef.current, maxZoom: 19 + Math.log2(scaleRef.current), duration: reducedMotion ? 0 : 500 });

@@ -29,7 +29,7 @@ export default function FormatControls({
         <div className="paper-toolbar shrink-0 flex flex-col gap-2.5 px-5 pt-3.5 pb-3 tablet:px-4 mobile:gap-2 mobile:px-3 mobile:py-2.5 small:px-2.5">
             <div className="grid grid-cols-4 items-stretch gap-2 small:gap-1.5">
                 <div
-                    className="output-mode col-span-3 grid grid-cols-2 gap-1 rounded-xl border border-border-hairline bg-[#eef3f1] p-0.75 mobile:rounded-lg mobile:p-0.5"
+                    className="output-mode col-span-3 grid grid-cols-2 gap-1 rounded-xl border border-border-hairline bg-control-track p-0.75 mobile:rounded-lg mobile:p-0.5"
                     role="group"
                     aria-label="Output type"
                 >
@@ -48,12 +48,12 @@ export default function FormatControls({
                 </div>
 
                 {sharing ? (
-                    <span className="share-ratio col-span-1 flex items-center justify-center rounded-xl border border-border-hairline bg-[#eef3f1] px-2 text-label font-semibold text-evergreen tabular-nums mobile:rounded-lg mobile:text-caption">
+                    <span className="share-ratio col-span-1 flex items-center justify-center rounded-xl border border-border-hairline bg-control-track px-2 text-label font-semibold text-evergreen tabular-nums mobile:rounded-lg mobile:text-caption">
                         {image.ratio}
                     </span>
                 ) : (
                     <div
-                        className="orientation-control col-span-1 flex gap-0.5 rounded-xl border border-border-hairline bg-[#eef3f1] p-0.75 mobile:rounded-lg mobile:p-0.5"
+                        className="orientation-control col-span-1 flex gap-0.5 rounded-xl border border-border-hairline bg-control-track p-0.75 mobile:rounded-lg mobile:p-0.5"
                         role="group"
                         aria-label="Print orientation"
                     >

@@ -83,7 +83,7 @@ export function FieldGroup({
                 <div className="field-label-row flex items-center justify-between gap-2">
                     <label
                         htmlFor={htmlFor}
-                        className="text-label font-medium text-[#3b5248] mobile:text-control"
+                        className="text-label font-medium text-ink-soft mobile:text-control"
                     >
                         {label}
                     </label>
@@ -92,7 +92,7 @@ export function FieldGroup({
             ) : (
                 <label
                     htmlFor={htmlFor}
-                    className="text-label font-medium text-[#3b5248] mobile:text-control"
+                    className="text-label font-medium text-ink-soft mobile:text-control"
                 >
                     {label}
                 </label>
@@ -117,13 +117,7 @@ export function TextField({
 }) {
     const id = `field-${label.toLowerCase().replace(/[^a-z]+/g, "-")}`;
     return (
-        <div className="field-group flex min-w-0 flex-col gap-1.5">
-            <label
-                htmlFor={id}
-                className="text-label font-medium text-[#3b5248] mobile:text-control"
-            >
-                {label}
-            </label>
+        <FieldGroup label={label} htmlFor={id}>
             <input
                 id={id}
                 value={value}
@@ -134,7 +128,7 @@ export function TextField({
                 autoComplete="off"
                 className="min-h-10.5 min-w-0 w-full rounded-lg border border-border-strong bg-white px-3.25 py-2 text-body text-ink shadow-[inset_0_1px_2px_rgba(23,47,42,0.03)] transition-[border-color,box-shadow] duration-150 placeholder:text-[#72857c] hover:border-[#b3c5bc] focus:border-evergreen focus:ring-3 focus:ring-evergreen/14 focus:outline-none mobile:min-h-11.5"
             />
-        </div>
+        </FieldGroup>
     );
 }
 
@@ -143,9 +137,7 @@ export function SelectControl({
     ...props
 }: ComponentProps<"select"> & { compact?: boolean }) {
     return (
-        <div
-            className={`select-wrapper relative min-w-0 ${compact ? "quality-control" : ""}`}
-        >
+        <div className="select-wrapper relative min-w-0">
             <select
                 {...props}
                 className={`min-w-0 w-full cursor-pointer appearance-none rounded-lg border border-border-strong bg-white text-ink shadow-[0_1px_2px_rgba(23,47,42,0.03)] transition-[border-color,box-shadow] duration-150 hover:border-[#b3c5bc] focus:border-evergreen focus:ring-3 focus:ring-evergreen/14 focus:outline-none ${compact ? "min-h-10 py-1.5 pr-7.5 pl-2.75 text-control font-medium mobile:min-h-9 mobile:py-1 mobile:pr-7 mobile:pl-2.5 mobile:text-label" : "min-h-10.5 py-2 pr-8.5 pl-3.25 text-body mobile:min-h-11"}`}
@@ -173,7 +165,7 @@ export function SegmentedControl<Value extends string>({
 }) {
     return (
         <div
-            className={`segmented-control flex gap-1 rounded-lg border border-border-hairline bg-[#eef3f1] p-1 mobile:p-0.75 ${className}`}
+            className={`segmented-control flex gap-1 rounded-lg border border-border-hairline bg-control-track p-1 mobile:p-0.75 ${className}`}
             role="group"
             aria-label={label}
         >

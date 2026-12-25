@@ -24,10 +24,10 @@ No account, API key, database, or application backend is required.
 
 ![Waymark Details tab beside a wide Midnight route image, sharing formats, and PNG download controls](docs/screenshots/studio-share.png)
 
-**Compose on mobile.** The route upload and live preview sit above the editor controls on smaller screens.
+**Compose on mobile.** The live preview stays pinned above the tabbed editor controls and download bar on smaller screens, with a one-tap toggle to expand the map.
 
 <p align="center">
-  <img src="docs/screenshots/studio-mobile.png" width="390" alt="Waymark at a 390-pixel mobile width, with GPX upload, print sizes, and the complete Lietzensee poster preview">
+  <img src="docs/screenshots/studio-mobile.png" width="390" alt="Waymark at a 390-pixel mobile width, showing the pinned Lietzensee poster preview above the Design controls and download bar">
 </p>
 
 ## Run locally

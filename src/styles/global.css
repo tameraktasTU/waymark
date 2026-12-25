@@ -6,7 +6,9 @@
   --font-sans: "DM Sans Variable", sans-serif;
   --font-display: "Outfit Variable", sans-serif;
   --color-ink: #1d352f;
+  --color-ink-soft: #3b5248;
   --color-studio: #e9f0ef;
+  --color-control-track: #eef3f1;
   --color-evergreen: #17675c;
   --color-evergreen-dark: #115249;
   --color-evergreen-soft: #ebf4f0;
@@ -114,6 +116,11 @@
 /* On very short screens (e.g. phone landscape or open virtual keyboard), allow safe scrolling. */
 @media (max-height: 520px) {
   html,
+  body,
+  #root {
+    height: auto;
+  }
+  html,
   body {
     overflow: auto;
   }
@@ -122,6 +129,9 @@
     min-height: 100dvh;
     overflow: visible !important;
   }
+}
+
+@media (max-height: 520px) and (max-width: 760px) {
   .mobile-preview-slot {
     height: 320px !important;
     flex: none !important;
@@ -217,8 +227,8 @@
     to right,
     var(--color-evergreen) 0%,
     var(--color-evergreen) var(--range-progress, 33%),
-    #d6e0dc var(--range-progress, 33%),
-    #d6e0dc 100%
+    var(--color-border-strong) var(--range-progress, 33%),
+    var(--color-border-strong) 100%
   );
 }
 
@@ -252,7 +262,7 @@
 .studio-range::-moz-range-track {
   height: 6px;
   border-radius: 9999px;
-  background: #d6e0dc;
+  background: var(--color-border-strong);
 }
 
 .studio-range::-moz-range-progress {

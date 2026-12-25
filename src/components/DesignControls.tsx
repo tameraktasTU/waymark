@@ -137,7 +137,7 @@ export function PalettePicker({
                                 </span>
                             )}
                         </span>
-                        <span className="px-0.5 text-center font-medium text-[#3b5248] group-aria-pressed:font-semibold group-aria-pressed:text-evergreen">
+                        <span className="px-0.5 text-center font-medium text-ink-soft group-aria-pressed:font-semibold group-aria-pressed:text-evergreen">
                             {palette.name}
                         </span>
                     </button>
@@ -167,7 +167,7 @@ export function ColorFields({
                 ] as const
             ).map(({ key, name }) => (
                 <label
-                    className="color-field flex min-h-9.5 cursor-pointer items-center gap-2.25 rounded-lg border border-border-hairline bg-[#f9fbfa] px-2.5 py-1.5 text-label font-medium text-[#3b5248] transition-colors hover:border-[#b2c7be] hover:bg-white has-focus-visible:border-evergreen has-focus-visible:ring-2 has-focus-visible:ring-evergreen/20 mobile:min-h-11 mobile:px-3 small:gap-2 small:px-2.25 small:text-caption"
+                    className="color-field flex min-h-9.5 cursor-pointer items-center gap-2.25 rounded-lg border border-border-hairline bg-[#f9fbfa] px-2.5 py-1.5 text-label font-medium text-ink-soft transition-colors hover:border-[#b2c7be] hover:bg-white has-focus-visible:border-evergreen has-focus-visible:ring-2 has-focus-visible:ring-evergreen/20 mobile:min-h-11 mobile:px-3 small:gap-2 small:px-2.25 small:text-caption"
                     key={key}
                 >
                     <span
