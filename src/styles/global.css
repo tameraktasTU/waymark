@@ -29,19 +29,37 @@
 @custom-variant mobile (@media (max-width: 760px));
 @custom-variant small (@media (max-width: 400px));
 
-/* The preview and export engine share these locally served print fonts. */
-@font-face {
-  font-family: "Outfit";
-  src: url("/fonts/Outfit-Regular.ttf") format("truetype");
-  font-weight: 400;
-  font-display: swap;
+/* Core MapLibre canvas & touch gesture styles (omits unused controls/popups). */
+.maplibregl-map {
+  overflow: hidden;
+  position: relative;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
 }
-
-@font-face {
-  font-family: "Outfit";
-  src: url("/fonts/Outfit-SemiBold.ttf") format("truetype");
-  font-weight: 600;
-  font-display: swap;
+.maplibregl-canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.maplibregl-canvas-container.maplibregl-interactive {
+  cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.maplibregl-canvas-container.maplibregl-interactive:active {
+  cursor: grabbing;
+}
+.maplibregl-canvas-container.maplibregl-touch-zoom-rotate,
+.maplibregl-canvas-container.maplibregl-touch-zoom-rotate .maplibregl-canvas {
+  touch-action: pan-x pan-y;
+}
+.maplibregl-canvas-container.maplibregl-touch-drag-pan,
+.maplibregl-canvas-container.maplibregl-touch-drag-pan .maplibregl-canvas {
+  touch-action: pinch-zoom;
+}
+.maplibregl-canvas-container.maplibregl-touch-zoom-rotate.maplibregl-touch-drag-pan,
+.maplibregl-canvas-container.maplibregl-touch-zoom-rotate.maplibregl-touch-drag-pan .maplibregl-canvas {
+  touch-action: none;
 }
 
 @layer base {

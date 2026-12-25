@@ -1,9 +1,9 @@
-import { Map as LibreMap } from 'maplibre-gl';
-import './map-worker';
+import type { Map as LibreMap } from 'maplibre-gl';
+import { loadMapLibre } from './map-worker';
 import { PDFDocument, rgb, type PDFFont } from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
 import { createMapStyle, crossesDateline } from './map-style';
-import { browserTextSize, fittedTextSize, getPosterLayout, loadPosterFonts, measurePosterText, type PosterLayout } from './poster-layout';
+import { browserTextSize, fittedTextSize, getPosterLayout, loadPosterFonts, measurePosterText, POSTER_FONT_FAMILY, type PosterLayout } from './poster-layout';
 import { exportPixelDimensions, paperDimensions } from './presets';
 import { withPngDpi } from './png';
 import type { GpxTrack, MapView, PosterSettings } from './types';
@@ -161,7 +161,7 @@ async function createPdf(
             const context = caption.getContext('2d');
             if (!context) throw new Error('Your browser could not render the print caption. Try exporting again.');
             const baseline = fittedSize * 1.5 * pixelsPerUnit;
-            context.font = `${text.weight} ${fittedSize * pixelsPerUnit}px Outfit, sans-serif`;
+            context.font = `${text.weight} ${fittedSize * pixelsPerUnit}px ${POSTER_FONT_FAMILY}`;
             context.textAlign = text.align === 'left' ? 'left' : 'center';
             context.fillStyle = settings.colors.text;
             context.fillText(text.text, text.align === 'left' ? 0 : caption.width / 2, baseline);
@@ -227,6 +227,7 @@ export async function exportPoster({ track, settings, view, format: requestedFor
         container.setAttribute('aria-hidden', 'true');
         document.body.append(container);
         onProgress?.('Rendering your route map…');
+        const { Map: LibreMap } = await loadMapLibre();
         map = new LibreMap({
             container,
             style: createMapStyle(track, settings),
@@ -280,7 +281,7 @@ export async function exportPoster({ track, settings, view, format: requestedFor
             context.fillStyle = settings.colors.text;
             for (const text of layout.texts) {
                 const size = browserTextSize(text, context);
-                context.font = `${text.weight} ${size}px Outfit, sans-serif`;
+                context.font = `${text.weight} ${size}px ${POSTER_FONT_FAMILY}`;
                 context.textAlign = text.align === 'left' ? 'left' : 'center';
                 context.globalAlpha = text.opacity;
                 context.fillText(text.text, text.x, text.y);

@@ -31,10 +31,12 @@ export interface PosterLayout {
 
 type TextMeasure = (value: string, size: number, weight: number) => number;
 
+export const POSTER_FONT_FAMILY = '"Outfit Variable", sans-serif';
+
 export function loadPosterFonts() {
     return Promise.all([
-        document.fonts.load('400 20px Outfit'),
-        document.fonts.load('600 20px Outfit'),
+        document.fonts.load('400 20px "Outfit Variable"'),
+        document.fonts.load('600 20px "Outfit Variable"'),
     ]);
 }
 
@@ -49,7 +51,7 @@ function estimatedTextWidth(value: string, size: number) {
 export function measurePosterText(context: CanvasRenderingContext2D | null): TextMeasure {
     return (value, size, weight) => {
         if (!context) return estimatedTextWidth(value, size);
-        context.font = `${weight} ${size}px Outfit, sans-serif`;
+        context.font = `${weight} ${size}px ${POSTER_FONT_FAMILY}`;
         return context.measureText(value).width;
     };
 }

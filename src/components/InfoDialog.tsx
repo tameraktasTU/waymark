@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { Route, ShieldCheck, X } from "lucide-react";
 import type { RefObject } from "react";
 
@@ -16,7 +17,7 @@ const HOW_STEPS = [
     },
 ];
 
-export default function InfoDialog({
+const InfoDialog = memo(function InfoDialog({
     dialogRef,
 }: {
     dialogRef: RefObject<HTMLDialogElement | null>;
@@ -117,4 +118,6 @@ export default function InfoDialog({
             </div>
         </dialog>
     );
-}
+});
+
+export default InfoDialog;

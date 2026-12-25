@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Map as LibreMap } from 'maplibre-gl';
-import '../lib/map-worker';
-import 'maplibre-gl/dist/maplibre-gl.css';
+import type { Map as LibreMap } from 'maplibre-gl';
+import { loadMapLibre } from '../lib/map-worker';
 import { createMapStyle, crossesDateline, updateMapStyle } from '../lib/map-style';
-import { browserTextSize, getPosterLayout, loadPosterFonts, measurePosterText } from '../lib/poster-layout';
+import { browserTextSize, getPosterLayout, loadPosterFonts, measurePosterText, POSTER_FONT_FAMILY } from '../lib/poster-layout';
 import type { MapView, PosterPreviewProps } from '../lib/types';
 
 export default function PosterPreview({ track, settings, fitRequest, onViewChange, onStatusChange }: PosterPreviewProps) {
@@ -82,44 +81,48 @@ export default function PosterPreview({ track, settings, fitRequest, onViewChang
             };
             callbacksRef.current.onViewChange(view);
         };
-        try {
-            map = new LibreMap({
-                container,
-                style: createMapStyle(track, settingsRef.current, scaleRef.current),
-                bounds: track.bounds,
-                fitBoundsOptions: { padding: 48 * scaleRef.current, maxZoom: 19 + Math.log2(scaleRef.current) },
-                maxZoom: 22 + Math.log2(scaleRef.current),
-                attributionControl: false,
-                dragRotate: false,
-                pitchWithRotate: false,
-                touchPitch: false,
-                renderWorldCopies: crossesDateline(track),
-                fadeDuration: 0,
-                canvasContextAttributes: { antialias: true },
-            });
-            mapRef.current = map;
-            map.touchZoomRotate.disableRotation();
-            map.on('error', () => fail('The map could not load completely. Check your connection and try again.'));
-            map.on('dataloading', () => {
-                if (!failed) { report('loading'); startTimeout(); }
-            });
-            map.on('load', () => {
-                if (!map || disposed) return;
-                updateMapStyle(map, settingsRef.current, scaleRef.current);
-                publishView();
-            });
-            map.on('movestart', () => { if (!failed) report('loading'); });
-            map.on('moveend', publishView);
-            map.on('idle', () => {
-                if (timeout) clearTimeout(timeout);
-                if (!failed && map?.loaded() && map.areTilesLoaded()) {
+        void loadMapLibre()
+            .then(({ Map: LibreMap }) => {
+                if (disposed || !container) return;
+                scaleRef.current = Math.max(container.clientWidth / layoutRef.current.map.width, 0.1);
+                map = new LibreMap({
+                    container,
+                    style: createMapStyle(track, settingsRef.current, scaleRef.current),
+                    bounds: track.bounds,
+                    fitBoundsOptions: { padding: 48 * scaleRef.current, maxZoom: 19 + Math.log2(scaleRef.current) },
+                    maxZoom: 22 + Math.log2(scaleRef.current),
+                    attributionControl: false,
+                    dragRotate: false,
+                    pitchWithRotate: false,
+                    touchPitch: false,
+                    renderWorldCopies: crossesDateline(track),
+                    fadeDuration: 0,
+                    canvasContextAttributes: { antialias: true },
+                });
+                mapRef.current = map;
+                map.touchZoomRotate.disableRotation();
+                map.on('error', () => fail('The map could not load completely. Check your connection and try again.'));
+                map.on('dataloading', () => {
+                    if (!failed) { report('loading'); startTimeout(); }
+                });
+                map.on('load', () => {
+                    if (!map || disposed) return;
+                    updateMapStyle(map, settingsRef.current, scaleRef.current);
                     publishView();
-                    report('ready');
-                }
+                });
+                map.on('movestart', () => { if (!failed) report('loading'); });
+                map.on('moveend', publishView);
+                map.on('idle', () => {
+                    if (timeout) clearTimeout(timeout);
+                    if (!failed && map?.loaded() && map.areTilesLoaded()) {
+                        publishView();
+                        report('ready');
+                    }
+                });
+            })
+            .catch(() => {
+                fail('Your browser could not start the map. Enable WebGL or try another browser.');
             });
-        } catch {
-            fail('Your browser could not start the map. Enable WebGL or try another browser.');
-        }
 
         const observer = new ResizeObserver(() => {
             if (!map || disposed) return;
@@ -208,7 +211,7 @@ export default function PosterPreview({ track, settings, fitRequest, onViewChang
                         textAnchor={text.align === 'left' ? 'start' : 'middle'}
                         fill={settings.colors.text}
                         opacity={text.opacity}
-                        fontFamily="Outfit, sans-serif"
+                        fontFamily={POSTER_FONT_FAMILY}
                         fontWeight={text.weight}
                         fontSize={browserTextSize(text, fontsReady ? measureRef.current : null)}
                     >{text.text}</text>
