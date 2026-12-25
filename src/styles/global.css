@@ -12,7 +12,9 @@
   --color-evergreen-soft: #ebf4f0;
   --color-muted: #52665c;
   --color-surface: #f4f7f6;
+  --color-border-hairline: #e3eae7;
   --color-border-subtle: #dce4e1;
+  --color-border-strong: #d4dfda;
   --text-caption: 0.75rem;
   --text-label: 0.8125rem;
   --text-control: 0.875rem;
@@ -23,7 +25,6 @@
 @custom-variant wide (@media (min-width: 1500px));
 @custom-variant tablet (@media (max-width: 1050px));
 @custom-variant mobile (@media (max-width: 760px));
-@custom-variant narrow (@media (max-width: 600px));
 @custom-variant small (@media (max-width: 400px));
 
 /* The preview and export engine share these locally served print fonts. */

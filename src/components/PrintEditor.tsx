@@ -36,7 +36,12 @@ import {
     TextField,
     Toggle,
 } from "./StudioControls";
-import { createDemoTrack, formatTrackStats, readGpxFile } from "../lib/gpx";
+import {
+    createDemoTrack,
+    formatDistance,
+    formatTrackStats,
+    readGpxFile,
+} from "../lib/gpx";
 import {
     DEFAULT_SETTINGS,
     exportPixelDimensions,
@@ -80,7 +85,6 @@ export default function PrintEditor() {
     const [mapStatus, setMapStatus] = useState<"loading" | "ready" | "error">(
         "loading",
     );
-    const [mapRetry, setMapRetry] = useState(0);
     const [fitRequest, setFitRequest] = useState(0);
     const [format, setFormat] = useState<ExportFormat>("pdf");
     const [dpi, setDpi] = useState<150 | 300>(300);
@@ -89,6 +93,7 @@ export default function PrintEditor() {
     const [downloaded, setDownloaded] = useState(false);
     const fileInput = useRef<HTMLInputElement>(null);
     const infoDialog = useRef<HTMLDialogElement>(null);
+    const editorBody = useRef<HTMLDivElement>(null);
     const mapView = useRef<MapView | undefined>(undefined);
     const importSequence = useRef(0);
     const dimensions = paperDimensions(settings);
@@ -106,6 +111,8 @@ export default function PrintEditor() {
             ? track.movingSeconds
             : track.elapsedSeconds) !== undefined;
     const rangeProgress = `${((settings.routeWidth - 1) / 6) * 100}%`;
+
+    const scrollEditorTop = () => editorBody.current?.scrollTo({ top: 0 });
 
     const updateSettings = useCallback((patch: Partial<PosterSettings>) => {
         setProject((previous) => ({
@@ -162,6 +169,7 @@ export default function PrintEditor() {
                         : "This file could not be opened. Please choose a valid GPX file.",
                 );
                 setMobilePreviewExpanded(false);
+                scrollEditorTop();
             }
         } finally {
             if (sequence === importSequence.current) setImporting(false);
@@ -177,6 +185,7 @@ export default function PrintEditor() {
         if (event.dataTransfer.files.length > 1) {
             setErrorSource("import");
             setError("Choose one GPX file at a time.");
+            scrollEditorTop();
             return;
         }
         void importFile(event.dataTransfer.files[0]);
@@ -234,6 +243,7 @@ export default function PrintEditor() {
     const selectTab = (tab: EditorTab) => {
         setActiveTab(tab);
         setMobilePreviewExpanded(false);
+        scrollEditorTop();
     };
 
     const download = async () => {
@@ -272,7 +282,7 @@ export default function PrintEditor() {
     return (
         <div className="app-shell flex h-dvh flex-col overflow-hidden bg-surface">
             <a
-                className="skip-link absolute top-2 left-3 z-100 translate-y-[-160%] rounded-lg border border-evergreen bg-white px-4 py-2.5 text-control font-medium text-evergreen shadow-md focus:translate-y-0"
+                className="skip-link absolute top-2 left-3 z-100 -translate-y-[160%] rounded-lg border border-evergreen bg-white px-4 py-2.5 text-control font-medium text-evergreen shadow-md focus:translate-y-0"
                 href="#print-studio"
             >
                 Skip to the print studio
@@ -282,7 +292,7 @@ export default function PrintEditor() {
                 <div className="header-inner mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-8 wide:max-w-360 tablet:px-5 mobile:h-12.5 mobile:px-3.5 small:px-3">
                     <a
                         href="/"
-                        className="wordmark flex shrink-0 items-center gap-2 font-display text-[24px] font-semibold tracking-[-1.1px] text-ink no-underline transition-opacity hover:opacity-85 mobile:gap-1.75 mobile:text-[21px] mobile:[&>img]:size-6.5"
+                        className="wordmark flex shrink-0 items-center gap-2 font-display text-2xl font-semibold tracking-[-1.1px] text-ink no-underline transition-opacity hover:opacity-85 mobile:gap-1.75 mobile:text-[21px] mobile:[&>img]:size-6.5"
                         aria-label="Waymark home"
                     >
                         <img src="/favicon.svg" width="28" height="28" alt="" />
@@ -305,8 +315,7 @@ export default function PrintEditor() {
 
                     <div className="mobile-header-actions hidden shrink-0 items-center gap-1.5 mobile:flex">
                         <PrimaryButton
-                            compact
-                            className="min-h-8.5! px-3! py-1.5! text-caption!"
+                            size="header"
                             onClick={() => fileInput.current?.click()}
                             disabled={importing || exporting}
                         >
@@ -343,7 +352,7 @@ export default function PrintEditor() {
                         className={`editor-panel flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-border-subtle bg-white shadow-[0_1px_2px_rgba(23,47,42,0.04),0_8px_24px_rgba(23,47,42,0.035)] mobile:w-full mobile:rounded-b-none mobile:border-b-0 mobile:shadow-[0_-4px_20px_rgba(23,47,42,0.06)] ${mobilePreviewExpanded ? "mobile:shrink-0" : "mobile:flex-1"}`}
                     >
                         <nav
-                            className="editor-tabs grid shrink-0 grid-cols-3 border-b border-[#e4ece8] bg-white px-2.5"
+                            className="editor-tabs grid shrink-0 grid-cols-3 border-b border-border-hairline bg-white px-2.5"
                             aria-label="Editor sections"
                         >
                             {(
@@ -367,6 +376,7 @@ export default function PrintEditor() {
                         </nav>
 
                         <div
+                            ref={editorBody}
                             className={`editor-body studio-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-5.5 py-4 tablet:px-4.5 mobile:px-4 mobile:py-3.5 small:px-3.5 ${mobilePreviewExpanded ? "mobile:hidden" : ""}`}
                         >
                             {error && errorSource === "import" && (
@@ -423,7 +433,7 @@ export default function PrintEditor() {
                                         <ShieldCheck size={14} className="text-evergreen" />
                                         <span>Your file is read locally in your browser.</span>
                                     </div>
-                                    <div className="loaded-route flex items-center gap-3 rounded-xl border border-[#e3eae6] bg-[#f8fbf9] px-3.25 py-2.5">
+                                    <div className="loaded-route flex items-center gap-3 rounded-xl border border-border-hairline bg-[#f8fbf9] px-3.25 py-2.5">
                                         <div className="loaded-route-icon grid size-9 shrink-0 place-items-center rounded-lg bg-evergreen-soft text-evergreen">
                                             <FileCheck2 size={18} />
                                         </div>
@@ -443,11 +453,11 @@ export default function PrintEditor() {
                                             />
                                         </span>
                                     </div>
-                                    <div className="route-summary grid grid-cols-2 gap-2.5 [&>div]:grid [&>div]:grid-cols-[18px_1fr] [&>div]:gap-x-1.75 [&>div]:gap-y-0.5 [&>div]:rounded-xl [&>div]:border [&>div]:border-[#e5ece8] [&>div]:bg-[#fafcfb] [&>div]:px-3 [&>div]:py-2.25 [&_svg]:self-center [&_svg]:text-evergreen/75 [&_strong]:text-control [&_strong]:font-semibold [&_strong]:text-ink [&_strong]:tabular-nums [&_span]:col-start-2 [&_span]:text-caption [&_span]:text-muted">
+                                    <div className="route-summary grid grid-cols-2 gap-2.5 [&>div]:grid [&>div]:grid-cols-[18px_1fr] [&>div]:gap-x-1.75 [&>div]:gap-y-0.5 [&>div]:rounded-xl [&>div]:border [&>div]:border-border-hairline [&>div]:bg-[#fafcfb] [&>div]:px-3 [&>div]:py-2.25 [&_svg]:self-center [&_svg]:text-evergreen/75 [&_strong]:text-control [&_strong]:font-semibold [&_strong]:text-ink [&_strong]:tabular-nums [&_span]:col-start-2 [&_span]:text-caption [&_span]:text-muted">
                                         <div>
                                             <Route size={15} />
                                             <strong>
-                                                {formatTrackStats(track, settings.units).distance}
+                                                {formatDistance(track.distanceKm, settings.units)}
                                             </strong>
                                             <span>Distance</span>
                                         </div>
@@ -471,7 +481,7 @@ export default function PrintEditor() {
                                             onChange={changeUnits}
                                         />
                                     </FieldGroup>
-                                    <p className="small-help -mt-1.5 text-caption leading-[1.5] text-muted">
+                                    <p className="small-help -mt-1.5 text-caption leading-normal text-muted">
                                         Change units before editing your statistics; switching units
                                         restores the calculated values.
                                     </p>
@@ -505,23 +515,24 @@ export default function PrintEditor() {
                                             updateSettings({ palette, colors })
                                         }
                                     />
-                                    <div className="field-group flex min-w-0 flex-col gap-1.75">
-                                        <div className="field-label-row flex items-center justify-between gap-2 [&_label]:text-label [&_label]:font-medium [&_label]:text-[#3b5248] mobile:[&_label]:text-control [&>svg]:text-muted">
-                                            <label>Make it your own</label>
-                                            <SlidersHorizontal size={14} />
-                                        </div>
+                                    <FieldGroup
+                                        label="Make it your own"
+                                        aside={<SlidersHorizontal size={14} className="text-muted" />}
+                                    >
                                         <ColorFields
                                             colors={settings.colors}
                                             onChange={updateColor}
                                         />
-                                    </div>
-                                    <div className="field-group flex min-w-0 flex-col gap-1">
-                                        <div className="field-label-row flex items-center justify-between gap-2 [&_label]:text-label [&_label]:font-medium [&_label]:text-[#3b5248] mobile:[&_label]:text-control">
-                                            <label htmlFor="route-width">Route thickness</label>
+                                    </FieldGroup>
+                                    <FieldGroup
+                                        label="Route thickness"
+                                        htmlFor="route-width"
+                                        aside={
                                             <span className="field-value rounded-md bg-[#eef3f1] px-2 py-0.5 text-caption font-semibold text-ink tabular-nums">
                                                 {settings.routeWidth}
                                             </span>
-                                        </div>
+                                        }
+                                    >
                                         <input
                                             className="studio-range"
                                             style={
@@ -541,8 +552,8 @@ export default function PrintEditor() {
                                                 })
                                             }
                                         />
-                                    </div>
-                                    <div className="toggle-group flex flex-col gap-1 border-t border-[#ebf0ed] pt-2.5">
+                                    </FieldGroup>
+                                    <div className="toggle-group flex flex-col gap-1 border-t border-border-hairline pt-2.5">
                                         <Toggle
                                             label="Start & finish markers"
                                             checked={settings.showMarkers}
@@ -591,7 +602,7 @@ export default function PrintEditor() {
                                         placeholder="Add the date"
                                         maxLength={45}
                                     />
-                                    <div className="details-rule my-0.5 h-px bg-[#e7edea]" />
+                                    <div className="details-rule my-0.5 h-px bg-border-hairline" />
                                     <div className="toggle-group flex flex-col gap-1">
                                         <Toggle
                                             label="Show date"
@@ -664,7 +675,7 @@ export default function PrintEditor() {
                                                 }
                                                 maxLength={25}
                                             />
-                                            <p className="small-help -mt-1 text-caption leading-[1.5] text-muted">
+                                            <p className="small-help -mt-1 text-caption leading-normal text-muted">
                                                 {!timingAvailable
                                                     ? "This GPX has missing or invalid timestamps. Enter your own duration and pace or speed."
                                                     : settings.timeBasis === "moving"
@@ -680,9 +691,9 @@ export default function PrintEditor() {
                         </div>
 
                         <div
-                            className={`download-panel relative z-10 shrink-0 border-t border-[#dde6e2] bg-[#f6f9f8] px-5.5 pt-3.5 pb-3 shadow-[0_-4px_14px_rgba(23,47,42,0.04)] tablet:px-4.5 mobile:px-3.5 mobile:pt-2 mobile:pb-2 small:px-3 ${mobilePreviewExpanded ? "mobile:hidden" : ""}`}
+                            className={`download-panel relative z-10 shrink-0 border-t border-border-subtle bg-[#f6f9f8] px-5.5 pt-3.5 pb-3 shadow-[0_-4px_14px_rgba(23,47,42,0.04)] tablet:px-4.5 mobile:px-3.5 mobile:pt-2 mobile:pb-2 small:px-3 ${mobilePreviewExpanded ? "mobile:hidden" : ""}`}
                         >
-                            <div className="download-heading mb-2.5 flex items-center gap-2 mobile:hidden [&>svg]:text-evergreen [&>h2]:m-0 [&>h2]:font-display [&>h2]:text-[16px] [&>h2]:font-semibold [&>h2]:text-ink">
+                            <div className="download-heading mb-2.5 flex items-center gap-2 mobile:hidden [&>svg]:text-evergreen [&>h2]:m-0 [&>h2]:font-display [&>h2]:text-body [&>h2]:font-semibold [&>h2]:text-ink">
                                 <Download size={16} />
                                 <h2>{sharing ? "Ready to share" : "Ready for your wall"}</h2>
                             </div>
@@ -721,13 +732,14 @@ export default function PrintEditor() {
                                         ? `${shareSize.name} · PNG`
                                         : `${dimensions.widthMm / 10} × ${dimensions.heightMm / 10} cm`}
                                 </span>
-                                <span className="font-display text-[16px] leading-normal font-semibold text-ink tabular-nums mobile:text-[13px]">
+                                <span className="font-display text-body leading-normal font-semibold text-ink tabular-nums mobile:text-label">
                                     {pixelWidth.toLocaleString()} × {pixelHeight.toLocaleString()}{" "}
                                     px
                                 </span>
                             </p>
                             <PrimaryButton
-                                className="download-button w-full mobile:min-h-10! mobile:py-2! mobile:text-control!"
+                                size="download"
+                                className="download-button w-full"
                                 onClick={() => void download()}
                                 disabled={exporting || importing || mapStatus !== "ready"}
                             >
@@ -788,22 +800,13 @@ export default function PrintEditor() {
                                 }}
                             />
                             <div
-                                className="preview-stage group relative flex min-h-0 flex-1 flex-col items-center border-t border-[#e1e9e6] px-8 pt-13 pb-3.5 tablet:px-5 mobile:px-4 mobile:pt-11 mobile:pb-2 small:px-3"
-                                data-orientation={
-                                    (
-                                        sharing
-                                            ? shareSize.width > shareSize.height
-                                            : settings.orientation === "landscape"
-                                    )
-                                        ? "landscape"
-                                        : "portrait"
-                                }
+                                className="preview-stage relative flex min-h-0 flex-1 flex-col items-center border-t border-border-hairline px-8 pt-13 pb-3.5 tablet:px-5 mobile:px-4 mobile:pt-11 mobile:pb-2 small:px-3"
                                 data-map-status={mapStatus}
                             >
                                 <div className="absolute top-2.75 right-2.75 z-10 flex items-center gap-1.5 mobile:top-2 mobile:right-2">
                                     <button
                                         type="button"
-                                        className="fit-button flex min-h-8.5 items-center gap-1.5 rounded-full border border-[#d4dfdb] bg-white/92 px-3 py-1 text-caption font-medium text-[#24423a] shadow-[0_2px_8px_rgba(23,47,42,0.08)] backdrop-blur-xs hover:border-evergreen/45 hover:bg-white hover:text-evergreen active:scale-[0.98] mobile:min-h-8 mobile:px-2.5"
+                                        className="fit-button flex min-h-8.5 items-center gap-1.5 rounded-full border border-border-strong bg-white/92 px-3 py-1 text-caption font-medium text-[#24423a] shadow-[0_2px_8px_rgba(23,47,42,0.08)] backdrop-blur-xs hover:border-evergreen/45 hover:bg-white hover:text-evergreen active:scale-[0.98] mobile:min-h-8 mobile:px-2.5"
                                         onClick={() => setFitRequest((value) => value + 1)}
                                         title="Center the route on the map"
                                     >
@@ -812,7 +815,7 @@ export default function PrintEditor() {
                                     </button>
                                     <button
                                         type="button"
-                                        className="hidden min-h-8 min-w-8 items-center justify-center rounded-full border border-[#d4dfdb] bg-white/92 text-[#24423a] shadow-[0_2px_8px_rgba(23,47,42,0.08)] backdrop-blur-xs hover:border-evergreen/45 hover:bg-white hover:text-evergreen active:scale-[0.98] mobile:inline-flex"
+                                        className="hidden min-h-8 min-w-8 items-center justify-center rounded-full border border-border-strong bg-white/92 text-[#24423a] shadow-[0_2px_8px_rgba(23,47,42,0.08)] backdrop-blur-xs hover:border-evergreen/45 hover:bg-white hover:text-evergreen active:scale-[0.98] mobile:inline-flex"
                                         aria-label={
                                             mobilePreviewExpanded
                                                 ? "Collapse preview"
@@ -842,10 +845,8 @@ export default function PrintEditor() {
                                         style={
                                             { "--poster-ratio": posterRatio } as CSSProperties
                                         }
-                                        data-testid="poster-preview"
                                     >
                                         <PosterPreview
-                                            key={mapRetry}
                                             track={track}
                                             settings={settings}
                                             fitRequest={fitRequest}
@@ -854,27 +855,6 @@ export default function PrintEditor() {
                                         />
                                     </div>
                                 </div>
-
-                                {mapStatus === "error" && (
-                                    <div
-                                        className="map-error-note mt-2.5 flex shrink-0 flex-col gap-1.5 rounded-lg border border-[#efc9be] bg-[#fff4f0] px-3 py-2 text-center text-caption text-[#943e2c] [&>button]:min-h-8 [&>button]:rounded-md [&>button]:border [&>button]:border-[#e6c4b8] [&>button]:bg-white [&>button]:px-2.5 [&>button]:py-1 [&>button]:font-medium [&>button]:text-inherit [&>button]:hover:bg-[#fff9f7]"
-                                        role="status"
-                                    >
-                                        <span>
-                                            The map couldn’t load. Check your connection and try
-                                            again.
-                                        </span>
-                                        <button
-                                            type="button"
-                                            onClick={() => {
-                                                setMapStatus("loading");
-                                                setMapRetry((value) => value + 1);
-                                            }}
-                                        >
-                                            Reload map
-                                        </button>
-                                    </div>
-                                )}
 
                                 <div className="preview-hint mt-3 flex shrink-0 items-center justify-center gap-1.5 text-center text-caption leading-normal font-medium text-muted mobile:mt-2 mobile:text-[11px]">
                                     <Map size={13} />
@@ -886,7 +866,7 @@ export default function PrintEditor() {
                                     </span>
                                 </div>
                             </div>
-                            <div className="preview-footnote flex shrink-0 items-center justify-between gap-4 border-t border-[#e1e9e6] bg-white px-5 py-2.25 font-sans text-caption font-normal text-muted tablet:px-4 mobile:hidden">
+                            <div className="preview-footnote flex shrink-0 items-center justify-between gap-4 border-t border-border-hairline bg-white px-5 py-2.25 font-sans text-caption font-normal text-muted tablet:px-4 mobile:hidden">
                                 <span className="flex items-center gap-1.75">
                                     <Layers3 size={14} className="text-evergreen/80" />
                                     {sharing
@@ -936,7 +916,7 @@ export default function PrintEditor() {
                 <TextButton
                     caption
                     muted
-                    className="min-h-7! justify-self-end"
+                    className="justify-self-end"
                     onClick={() => infoDialog.current?.showModal()}
                 >
                     Maps, privacy & printing

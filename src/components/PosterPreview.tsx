@@ -3,7 +3,7 @@ import { Map as LibreMap, setWorkerUrl } from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { createMapStyle, crossesDateline, updateMapStyle } from '../lib/map-style';
-import { browserTextSize, getPosterLayout, measurePosterText } from '../lib/poster-layout';
+import { browserTextSize, getPosterLayout, loadPosterFonts, measurePosterText } from '../lib/poster-layout';
 import type { MapView, PosterPreviewProps } from '../lib/types';
 
 setWorkerUrl(workerUrl);
@@ -31,7 +31,7 @@ export default function PosterPreview({ track, settings, fitRequest, onViewChang
     useEffect(() => {
         let cancelled = false;
         measureRef.current = document.createElement('canvas').getContext('2d');
-        void Promise.all([document.fonts.load('400 20px Outfit'), document.fonts.load('600 20px Outfit')]).then(() => {
+        void loadPosterFonts().then(() => {
             if (!cancelled) setFontsReady(true);
         });
         return () => { cancelled = true; measureRef.current = null; };
@@ -180,12 +180,12 @@ export default function PosterPreview({ track, settings, fitRequest, onViewChang
 
     return (
         <div
-            className="poster-preview relative w-full overflow-hidden ring-1 ring-black/[0.06]"
-            style={{ aspectRatio: `${layout.width} / ${layout.height}`, background: settings.colors.background, containerType: 'inline-size' }}
+            className="poster-preview relative w-full overflow-hidden ring-1 ring-black/6"
+            style={{ aspectRatio: `${layout.width} / ${layout.height}`, background: settings.colors.background }}
             data-map-status={status}
             aria-label={`Live poster preview: ${settings.title || 'Your route'}`}
         >
-            <div ref={containerRef} className="absolute overflow-hidden" style={rectStyle} aria-label="Route map. Drag to move and scroll to zoom." />
+            <div ref={containerRef} className="absolute overflow-hidden" style={rectStyle} aria-label="Route map. Drag to move and zoom." />
             <svg
                 className="pointer-events-none absolute inset-0 h-full w-full"
                 viewBox={`0 0 ${layout.width} ${layout.height}`}
@@ -208,12 +208,12 @@ export default function PosterPreview({ track, settings, fitRequest, onViewChang
                 ))}
             </svg>
             {status === 'loading' && (
-                <div className="pointer-events-none absolute left-1/2 top-[12%] -translate-x-1/2 rounded-full border border-[#d6e0dc] bg-white/95 px-3.5 py-1.5 text-caption font-medium text-ink shadow-[0_4px_14px_rgba(23,47,42,0.12)] backdrop-blur-xs" role="status">
+                <div className="pointer-events-none absolute left-1/2 top-[12%] -translate-x-1/2 rounded-full border border-border-strong bg-white/95 px-3.5 py-1.5 text-caption font-medium text-ink shadow-[0_4px_14px_rgba(23,47,42,0.12)] backdrop-blur-xs" role="status">
                     Loading map…
                 </div>
             )}
             {status === 'error' && (
-                <div className="absolute inset-x-[10%] top-[22%] rounded-xl border border-[#e3eae7] bg-white/96 p-5 text-center text-control text-ink shadow-[0_14px_34px_rgba(23,47,42,0.16)] backdrop-blur-xs" role="alert">
+                <div className="absolute inset-x-[10%] top-[22%] rounded-xl border border-border-hairline bg-white/96 p-5 text-center text-control text-ink shadow-[0_14px_34px_rgba(23,47,42,0.16)] backdrop-blur-xs" role="alert">
                     <p>{errorMessage}</p>
                     <button type="button" onClick={() => setReload((current) => current + 1)} className="mt-3 min-h-10 rounded-lg bg-evergreen px-4 py-2 font-medium text-white hover:bg-evergreen-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-evergreen">
                         Retry map

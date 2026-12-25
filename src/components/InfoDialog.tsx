@@ -24,7 +24,7 @@ export default function InfoDialog({
     return (
         <dialog
             ref={dialogRef}
-            className="info-dialog fixed inset-0 m-auto max-h-[calc(100%-40px)] w-[min(560px,calc(100%-30px))] overflow-y-auto rounded-2xl border border-[#d8e3de] bg-white p-0 text-ink shadow-[0_24px_64px_rgba(18,41,36,0.22),0_4px_14px_rgba(18,41,36,0.08)] backdrop:bg-[#14332d]/45 backdrop:backdrop-blur-[3px]"
+            className="info-dialog fixed inset-0 m-auto max-h-[calc(100%-40px)] w-[min(560px,calc(100%-30px))] overflow-y-auto rounded-2xl border border-border-subtle bg-white p-0 text-ink shadow-[0_24px_64px_rgba(18,41,36,0.22),0_4px_14px_rgba(18,41,36,0.08)] backdrop:bg-[#14332d]/45 backdrop:backdrop-blur-[3px]"
             aria-labelledby="info-title"
             onClick={(event) => {
                 if (event.target === event.currentTarget) dialogRef.current?.close();
@@ -104,7 +104,7 @@ export default function InfoDialog({
                     </a>
                     .
                 </p>
-                <p className="mt-3 border-t border-[#e5ede8] pt-3 text-caption text-muted [&_a]:font-medium [&_a]:text-[#3b574d] [&_a]:underline [&_a]:underline-offset-2 [&_a]:hover:text-evergreen">
+                <p className="mt-3 border-t border-border-hairline pt-3 text-caption text-muted [&_a]:font-medium [&_a]:text-[#3b574d] [&_a]:underline [&_a]:underline-offset-2 [&_a]:hover:text-evergreen">
                     Created by Tamer Aktas ·{" "}
                     <a
                         href="https://github.com/tameraktasTU/waymark"

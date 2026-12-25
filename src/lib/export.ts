@@ -3,7 +3,7 @@ import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { PDFDocument, rgb, type PDFFont } from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
 import { createMapStyle, crossesDateline } from './map-style';
-import { browserTextSize, fittedTextSize, getPosterLayout, measurePosterText, type PosterLayout } from './poster-layout';
+import { browserTextSize, fittedTextSize, getPosterLayout, loadPosterFonts, measurePosterText, type PosterLayout } from './poster-layout';
 import { exportPixelDimensions, paperDimensions } from './presets';
 import { withPngDpi } from './png';
 import type { GpxTrack, MapView, PosterSettings } from './types';
@@ -101,7 +101,13 @@ async function fetchFonts() {
     } finally { clearTimeout(timer); }
 }
 
-async function createPdf(mapCanvas: HTMLCanvasElement, layout: PosterLayout, settings: PosterSettings, dpi: number) {
+async function createPdf(
+    mapCanvas: HTMLCanvasElement,
+    layout: PosterLayout,
+    settings: PosterSettings,
+    dpi: number,
+    measureContext: CanvasRenderingContext2D | null,
+) {
     const doc = await PDFDocument.create();
     doc.registerFontkit(fontkit);
     const [regularBytes, boldBytes] = await fetchFonts();
@@ -109,9 +115,6 @@ async function createPdf(mapCanvas: HTMLCanvasElement, layout: PosterLayout, set
     const bold = await doc.embedFont(boldBytes, { subset: true });
     const regularCharacters = new Set(regular.getCharacterSet());
     const boldCharacters = new Set(bold.getCharacterSet());
-    const measureCanvas = document.createElement('canvas');
-    const measureContext = measureCanvas.getContext('2d');
-    await Promise.all([document.fonts.load('400 20px Outfit'), document.fonts.load('600 20px Outfit')]);
     const dimensions = paperDimensions(settings);
     const pageWidth = dimensions.widthMm / 25.4 * 72;
     const pageHeight = dimensions.heightMm / 25.4 * 72;
@@ -194,33 +197,37 @@ async function createPdf(mapCanvas: HTMLCanvasElement, layout: PosterLayout, set
 export async function exportPoster({ track, settings, view, format: requestedFormat, dpi, onProgress }: ExportOptions): Promise<void> {
     const share = settings.outputMode === 'share';
     const format = share ? 'png' : requestedFormat;
-    await Promise.all([document.fonts.load('400 20px Outfit'), document.fonts.load('600 20px Outfit')]);
-    const measureContext = document.createElement('canvas').getContext('2d');
-    const layout = getPosterLayout(settings, measurePosterText(measureContext));
-    const { width, height } = exportPixelDimensions(settings, dpi);
-    const pixelScale = width / layout.width;
-    const mapWidth = Math.round(layout.map.width * pixelScale);
-    // MapLibre uses integer CSS viewport dimensions. Round upward so a fraction
-    // of a design unit cannot silently lower the requested print resolution.
-    const mapHeight = Math.round(Math.ceil(layout.map.height) * pixelScale);
-    const deviceMemory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
-    if (width * height > 24000000 && ((deviceMemory !== undefined && deviceMemory <= 4) || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent))) {
-        throw resolutionError('This print resolution requires more memory than your device can safely provide.', dpi);
-    }
-    if (width * height > 60000000) throw resolutionError('This print exceeds the supported image size.', dpi);
-    const limit = graphicsLimit();
-    if (mapWidth > limit || mapHeight > limit) {
-        throw resolutionError(`Your browser supports map images up to ${limit} pixels per side.`, dpi, share);
-    }
-    const container = document.createElement('div');
-    Object.assign(container.style, {
-        position: 'fixed', left: '-20000px', top: '0', width: `${layout.map.width}px`, height: `${Math.ceil(layout.map.height)}px`, pointerEvents: 'none',
-    });
-    container.setAttribute('aria-hidden', 'true');
-    document.body.append(container);
+    await loadPosterFonts();
+    const measureCanvas = document.createElement('canvas');
+    const measureContext = measureCanvas.getContext('2d');
+    let container: HTMLDivElement | undefined;
     let map: LibreMap | undefined;
     let canvas: HTMLCanvasElement | undefined;
     try {
+        const layout = getPosterLayout(settings, measurePosterText(measureContext));
+        const { width, height } = exportPixelDimensions(settings, dpi);
+        const pixelScale = width / layout.width;
+        const mapWidth = Math.round(layout.map.width * pixelScale);
+        // MapLibre uses integer CSS viewport dimensions. Round upward so a fraction
+        // of a design unit cannot silently lower the requested print resolution.
+        const mapHeight = Math.round(Math.ceil(layout.map.height) * pixelScale);
+        const deviceMemory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
+        if (width * height > 24000000 && ((deviceMemory !== undefined && deviceMemory <= 4) || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent))) {
+            throw resolutionError('This print resolution requires more memory than your device can safely provide.', dpi);
+        }
+        if (width * height > 60000000) {
+            throw resolutionError('This print exceeds the supported image size.', dpi);
+        }
+        const limit = graphicsLimit();
+        if (mapWidth > limit || mapHeight > limit) {
+            throw resolutionError(`Your browser supports map images up to ${limit} pixels per side.`, dpi, share);
+        }
+        container = document.createElement('div');
+        Object.assign(container.style, {
+            position: 'fixed', left: '-20000px', top: '0', width: `${layout.map.width}px`, height: `${Math.ceil(layout.map.height)}px`, pointerEvents: 'none',
+        });
+        container.setAttribute('aria-hidden', 'true');
+        document.body.append(container);
         onProgress?.('Rendering your route map…');
         map = new LibreMap({
             container,
@@ -242,9 +249,8 @@ export async function exportPoster({ track, settings, view, format: requestedFor
         onProgress?.(format === 'pdf' ? 'Preparing your print PDF…' : share ? 'Preparing your sharing image…' : 'Preparing your high-resolution image…');
         let blob: Blob;
         if (format === 'pdf') {
-            blob = await createPdf(mapCanvas, layout, settings, dpi);
+            blob = await createPdf(mapCanvas, layout, settings, dpi, measureContext);
         } else {
-            await Promise.all([document.fonts.load('400 20px Outfit'), document.fonts.load('600 20px Outfit')]);
             canvas = document.createElement('canvas');
             canvas.width = width;
             canvas.height = height;
@@ -288,10 +294,11 @@ export async function exportPoster({ track, settings, view, format: requestedFor
         const name = (settings.title || track.name || 'My route').normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '-').toLowerCase() || 'my-route';
         const suffix = share ? `${settings.shareSize}-${width}x${height}` : `${settings.paperSize}-${dpi}dpi`;
         await download(blob, `${name}-${suffix}.${format}`);
-        onProgress?.(share ? 'Your image is ready.' : 'Your print is ready.');
     } finally {
         map?.remove();
-        container.remove();
+        container?.remove();
+        measureCanvas.width = 1;
+        measureCanvas.height = 1;
         if (canvas) { canvas.width = 1; canvas.height = 1; }
     }
 }

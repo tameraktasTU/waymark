@@ -31,6 +31,17 @@ export interface PosterLayout {
 
 type TextMeasure = (value: string, size: number, weight: number) => number;
 
+export function loadPosterFonts() {
+    return Promise.all([
+        document.fonts.load('400 20px Outfit'),
+        document.fonts.load('600 20px Outfit'),
+    ]);
+}
+
+function cleanText(text: string) {
+    return text.replace(/\s+/g, ' ').trim();
+}
+
 function estimatedTextWidth(value: string, size: number) {
     return [...value].length * size * 0.52;
 }
@@ -45,6 +56,30 @@ export function measurePosterText(context: CanvasRenderingContext2D | null): Tex
 
 function sharedLineSize(lines: string[], size: number, maxWidth: number, weight: number, measure: TextMeasure) {
     return Math.min(size, ...lines.map((line) => size * maxWidth / Math.max(measure(line, size, weight), 1)));
+}
+
+function createTextAdder(texts: PosterText[], defaultMaxWidth: number, defaultAlign?: PosterText['align']) {
+    return (
+        text: string,
+        x: number,
+        y: number,
+        size: number,
+        weight: 400 | 600 = 400,
+        maxWidth = defaultMaxWidth,
+        opacity = 1,
+        align = defaultAlign,
+    ) => {
+        const clean = cleanText(text);
+        if (clean) texts.push({ text: clean, x, y, size, weight, maxWidth, opacity, ...(align ? { align } : {}) });
+    };
+}
+
+function posterStats(settings: PosterSettings) {
+    return [
+        { value: settings.distance || '—', label: 'DISTANCE' },
+        { value: settings.duration || '—', label: 'DURATION' },
+        { value: settings.pace || '—', label: settings.paceLabel.toUpperCase() },
+    ];
 }
 
 export function getPosterLayout(settings: PosterSettings, measure: TextMeasure = estimatedTextWidth): PosterLayout {
@@ -66,10 +101,7 @@ export function getPosterLayout(settings: PosterSettings, measure: TextMeasure =
     const availableHeight = height - captionTop - captionInset - 32;
     const textWidth = width - inset * 2;
     const texts: PosterText[] = [];
-    const add = (text: string, x: number, y: number, size: number, weight: 400 | 600 = 400, maxWidth = textWidth, opacity = 1) => {
-        const clean = text.replace(/\s+/g, ' ').trim();
-        if (clean) texts.push({ text: clean, x, y, size, weight, maxWidth, opacity });
-    };
+    const add = createTextAdder(texts, textWidth);
     const titleLines = wrapShareText(settings.title, 32);
     const metadataLines = getMetadataLines(settings, 58);
     const headingSize = settings.template === 'gallery' ? 60 : settings.template === 'minimal' ? 50 : 56;
@@ -93,12 +125,7 @@ export function getPosterLayout(settings: PosterSettings, measure: TextMeasure =
     metadataLines.forEach((line, index) => add(line, width / 2, cursor + metadataSize * (1 + index * 1.2) * scale, metadataSize * scale, 400, textWidth, 0.8));
     cursor += (metadataHeight + statsGap) * scale;
     if (settings.showStats) {
-        const stats = [
-            { value: settings.distance || '—', label: 'DISTANCE' },
-            { value: settings.duration || '—', label: 'DURATION' },
-            { value: settings.pace || '—', label: settings.paceLabel.toUpperCase() },
-        ];
-        stats.forEach((stat, index) => {
+        posterStats(settings).forEach((stat, index) => {
             const columnWidth = textWidth / 3;
             const x = inset + columnWidth * (index + 0.5);
             add(stat.value, x, cursor + valueSize * scale, valueSize * scale, 600, columnWidth - 24);
@@ -108,10 +135,6 @@ export function getPosterLayout(settings: PosterSettings, measure: TextMeasure =
     return {
         width, height, map, texts, frame,
     };
-}
-
-function cleanText(text: string) {
-    return text.replace(/\s+/g, ' ').trim();
 }
 
 /** Balance long headings across a few lines instead of shrinking one long line. */
@@ -153,14 +176,6 @@ function getMetadataLines(settings: PosterSettings, charactersPerLine: number, m
     return wrapShareText(location || date, charactersPerLine, maxLines);
 }
 
-function shareStats(settings: PosterSettings) {
-    return [
-        { value: settings.distance || '—', label: 'DISTANCE' },
-        { value: settings.duration || '—', label: 'DURATION' },
-        { value: settings.pace || '—', label: settings.paceLabel.toUpperCase() },
-    ];
-}
-
 function getShareLayout(settings: PosterSettings, measure: TextMeasure): PosterLayout {
     const dimensions = posterDimensions(settings);
     if (dimensions.width > dimensions.height) return getWideShareLayout(settings, measure);
@@ -177,10 +192,7 @@ function getShareLayout(settings: PosterSettings, measure: TextMeasure): PosterL
     const textWidth = width - inset * 2;
     const texts: PosterText[] = [];
     const rules: PosterRule[] = [];
-    const add = (text: string, x: number, y: number, size: number, weight: 400 | 600 = 400, maxWidth = textWidth, opacity = 1, align: PosterText['align'] = 'left') => {
-        const clean = cleanText(text);
-        if (clean) texts.push({ text: clean, x, y, size, weight, maxWidth, opacity, align });
-    };
+    const add = createTextAdder(texts, textWidth, 'left');
 
     const titleLines = wrapShareText(settings.title, 34);
     const metadataLines = getMetadataLines(settings, 64);
@@ -208,7 +220,7 @@ function getShareLayout(settings: PosterSettings, measure: TextMeasure): PosterL
         const ruleY = bottom - 110;
         rules.push({ x1: inset, y1: ruleY, x2: width - inset, y2: ruleY });
         const columnWidth = textWidth / 3;
-        shareStats(settings).forEach((stat, index) => {
+        posterStats(settings).forEach((stat, index) => {
             const x = inset + columnWidth * (index + 0.5);
             add(stat.value, x, bottom - 58, 42, 600, columnWidth - 28, 1, 'center');
             add(stat.label, x, bottom - 28, 22, 400, columnWidth - 28, 0.6, 'center');
@@ -249,17 +261,14 @@ function getWideShareLayout(settings: PosterSettings, measure: TextMeasure): Pos
     let cursor = Math.max(inset, (map.height - contentHeight) / 2 + map.y);
     const texts: PosterText[] = [];
     const rules: PosterRule[] = [];
-    const add = (text: string, x: number, y: number, size: number, weight: 400 | 600 = 400, maxWidth = captionWidth, opacity = 1, align: PosterText['align'] = 'left') => {
-        const clean = cleanText(text);
-        if (clean) texts.push({ text: clean, x, y, size, weight, maxWidth, opacity, align });
-    };
+    const add = createTextAdder(texts, captionWidth, 'left');
     titleLines.forEach((line, index) => add(line, captionX, cursor + titleSize + index * titleLeading, titleSize, 600));
     cursor += titleHeight + metadataGap;
     metadataLines.forEach((line, index) => add(line, captionX, cursor + metadataSize + index * metadataLeading, metadataSize, 400, captionWidth, 0.72));
     cursor += metadataHeight + statsGap;
     if (settings.showStats) {
         if (titleHeight || metadataHeight) rules.push({ x1: captionX, y1: cursor - 12, x2: captionX + captionWidth, y2: cursor - 12 });
-        shareStats(settings).forEach((stat, index) => {
+        posterStats(settings).forEach((stat, index) => {
             add(stat.value, captionX, cursor + 34 + index * 64, 34, 600);
             add(stat.label, captionX, cursor + 60 + index * 64, 19, 400, captionWidth, 0.6);
         });
@@ -270,15 +279,12 @@ function getWideShareLayout(settings: PosterSettings, measure: TextMeasure): Pos
     };
 }
 
-export function fittedTextSize(text: PosterText, measure: (value: string, size: number, weight: number) => number) {
+export function fittedTextSize(text: PosterText, measure: TextMeasure) {
     const actualWidth = measure(text.text, text.size, text.weight);
     return actualWidth > text.maxWidth ? text.size * text.maxWidth / actualWidth : text.size;
 }
 
 export function browserTextSize(text: PosterText, context: CanvasRenderingContext2D | null) {
     if (!context) return text.size;
-    return fittedTextSize(text, (value, size, weight) => {
-        context.font = `${weight} ${size}px Outfit, sans-serif`;
-        return context.measureText(value).width;
-    });
+    return fittedTextSize(text, measurePosterText(context));
 }

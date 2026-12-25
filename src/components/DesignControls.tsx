@@ -14,21 +14,21 @@ const TEMPLATES: {
             name: "The classic",
             description: "A map with a story",
             thumbnailClasses:
-                "h-[92px] p-2 [&>.thumbnail-map]:h-[54px] mobile:h-[108px] mobile:p-[11px] mobile:[&>.thumbnail-map]:h-[70px] small:h-[88px] small:p-2 small:[&>.thumbnail-map]:h-[54px]",
+                "h-23 p-2 [&>.thumbnail-map]:h-13.5 mobile:h-27 mobile:p-2.75 mobile:[&>.thumbnail-map]:h-17.5 small:h-22 small:p-2 small:[&>.thumbnail-map]:h-13.5",
         },
         {
             id: "gallery",
             name: "Gallery",
             description: "Room to breathe",
             thumbnailClasses:
-                "h-[92px] px-3 py-3 [&>.thumbnail-map]:h-[46px] mobile:h-[108px] mobile:px-4 mobile:py-[15px] mobile:[&>.thumbnail-map]:h-[64px] small:h-[88px] small:px-[11px] small:py-3 small:[&>.thumbnail-map]:h-[46px]",
+                "h-23 p-3 [&>.thumbnail-map]:h-11.5 mobile:h-27 mobile:px-4 mobile:py-3.75 mobile:[&>.thumbnail-map]:h-16 small:h-22 small:px-2.75 small:py-3 small:[&>.thumbnail-map]:h-11.5",
         },
         {
             id: "minimal",
             name: "Minimal",
             description: "Let the route speak",
             thumbnailClasses:
-                "h-[92px] p-2 [&>.thumbnail-map]:h-[64px] [&>.thumbnail-text]:w-[65%] [&>.thumbnail-text]:self-start [&>.thumbnail-subtext]:hidden mobile:h-[108px] mobile:p-[11px] mobile:[&>.thumbnail-map]:h-[81px] small:h-[88px] small:p-2 small:[&>.thumbnail-map]:h-[62px]",
+                "h-23 p-2 [&>.thumbnail-map]:h-16 [&>.thumbnail-text]:w-[65%] [&>.thumbnail-text]:self-start [&>.thumbnail-subtext]:hidden mobile:h-27 mobile:p-2.75 mobile:[&>.thumbnail-map]:h-20.25 small:h-22 small:p-2 small:[&>.thumbnail-map]:h-15.5",
         },
     ];
 
@@ -52,10 +52,10 @@ export function TemplatePicker({
                         aria-label={`${template.name} template`}
                     >
                         <span
-                            className={`template-thumbnail relative flex flex-col items-center gap-1.25 rounded-lg border border-[#d6e0dc] bg-white shadow-[0_1px_3px_rgba(23,47,42,0.06)] transition-[border-color,box-shadow,transform] duration-150 group-hover:-translate-y-0.5 group-hover:border-[#9ebbb0] group-aria-pressed:border-evergreen group-aria-pressed:shadow-[0_0_0_1.5px_#17675c,0_4px_10px_rgba(23,103,92,0.12)] ${template.thumbnailClasses}`}
+                            className={`template-thumbnail relative flex flex-col items-center gap-1.25 rounded-lg border border-border-strong bg-white shadow-[0_1px_3px_rgba(23,47,42,0.06)] transition-[border-color,box-shadow,transform] duration-150 group-hover:-translate-y-0.5 group-hover:border-[#9ebbb0] group-aria-pressed:border-evergreen group-aria-pressed:shadow-[0_0_0_1.5px_#17675c,0_4px_10px_rgba(23,103,92,0.12)] ${template.thumbnailClasses}`}
                             aria-hidden="true"
                         >
-                            <span className="thumbnail-map relative w-full overflow-hidden rounded-[2px] bg-[#dde6dc]">
+                            <span className="thumbnail-map relative w-full overflow-hidden rounded-xs bg-[#dde6dc]">
                                 <svg
                                     viewBox="0 0 60 60"
                                     className="absolute inset-0 z-1 size-full"
@@ -167,7 +167,7 @@ export function ColorFields({
                 ] as const
             ).map(({ key, name }) => (
                 <label
-                    className="color-field flex min-h-9.5 cursor-pointer items-center gap-2.25 rounded-lg border border-[#e2e9e5] bg-[#f9fbfa] px-2.5 py-1.5 text-label font-medium text-[#3b5248] transition-colors hover:border-[#b2c7be] hover:bg-white has-[:focus-visible]:border-evergreen has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-evergreen/20 mobile:min-h-11 mobile:px-3 small:gap-2 small:px-2.25 small:text-caption"
+                    className="color-field flex min-h-9.5 cursor-pointer items-center gap-2.25 rounded-lg border border-border-hairline bg-[#f9fbfa] px-2.5 py-1.5 text-label font-medium text-[#3b5248] transition-colors hover:border-[#b2c7be] hover:bg-white has-focus-visible:border-evergreen has-focus-visible:ring-2 has-focus-visible:ring-evergreen/20 mobile:min-h-11 mobile:px-3 small:gap-2 small:px-2.25 small:text-caption"
                     key={key}
                 >
                     <span

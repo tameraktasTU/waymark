@@ -183,6 +183,11 @@ function clockTime(seconds: number): string {
     return hours ? `${hours}:${String(minutes).padStart(2, '0')}:${String(remaining).padStart(2, '0')}` : `${minutes}:${String(remaining).padStart(2, '0')}`;
 }
 
+export function formatDistance(distanceKm: number, units: Units): string {
+    const distance = units === 'imperial' ? distanceKm / 1.609344 : distanceKm;
+    return `${distance.toFixed(2)} ${units === 'imperial' ? 'mi' : 'km'}`;
+}
+
 export function formatTrackStats(
     track: GpxTrack,
     units: Units,
@@ -196,7 +201,7 @@ export function formatTrackStats(
     const hasPace = timed && seconds > 0 && distance > 0;
     const start = track.startTime ? new Date(track.startTime) : undefined;
     return {
-        distance: `${distance.toFixed(2)} ${suffix}`,
+        distance: formatDistance(track.distanceKm, units),
         duration: timed ? clockTime(seconds) : '—',
         pace: hasPace
             ? paceLabel === 'Avg. speed'
