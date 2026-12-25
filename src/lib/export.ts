@@ -1,10 +1,8 @@
 import type { Map as LibreMap } from 'maplibre-gl';
 import { loadMapLibre } from './map-worker';
-import { PDFDocument, rgb, type PDFFont } from 'pdf-lib';
-import fontkit from '@pdf-lib/fontkit';
 import { createMapStyle, crossesDateline } from './map-style';
-import { browserTextSize, fittedTextSize, getPosterLayout, loadPosterFonts, measurePosterText, POSTER_FONT_FAMILY, type PosterLayout } from './poster-layout';
-import { exportPixelDimensions, paperDimensions } from './presets';
+import { browserTextSize, getPosterLayout, loadPosterFonts, measurePosterText, POSTER_FONT_FAMILY } from './poster-layout';
+import { exportPixelDimensions } from './presets';
 import { withPngDpi } from './png';
 import type { GpxTrack, MapView, PosterSettings } from './types';
 
@@ -60,10 +58,6 @@ function completeMap(map: LibreMap): Promise<void> {
     });
 }
 
-function hexRgb(color: string) {
-    return rgb(parseInt(color.slice(1, 3), 16) / 255, parseInt(color.slice(3, 5), 16) / 255, parseInt(color.slice(5, 7), 16) / 255);
-}
-
 function canvasBlob(canvas: HTMLCanvasElement, share = false): Promise<Blob> {
     return new Promise((resolve, reject) => {
         canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error(share ? 'Your browser could not create this image. Try another browser.' : 'Your browser could not create this large image. Try 150 DPI or a smaller paper size.')), 'image/png');
@@ -85,110 +79,6 @@ async function download(blob: Blob, filename: string) {
         link.remove();
         URL.revokeObjectURL(url);
     }
-}
-
-async function fetchFonts() {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 15000);
-    try {
-        return await Promise.all(['Outfit-Regular.ttf', 'Outfit-SemiBold.ttf'].map(async (name) => {
-            const response = await fetch(`${import.meta.env.BASE_URL}fonts/${name}`, { signal: controller.signal });
-            if (!response.ok) throw new Error('The print fonts could not load. Refresh the page and try again.');
-            return response.arrayBuffer();
-        }));
-    } finally { clearTimeout(timer); }
-}
-
-async function createPdf(
-    mapCanvas: HTMLCanvasElement,
-    layout: PosterLayout,
-    settings: PosterSettings,
-    dpi: number,
-    measureContext: CanvasRenderingContext2D | null,
-) {
-    const doc = await PDFDocument.create();
-    doc.registerFontkit(fontkit);
-    const [regularBytes, boldBytes] = await fetchFonts();
-    const regular = await doc.embedFont(regularBytes, { subset: true });
-    const bold = await doc.embedFont(boldBytes, { subset: true });
-    const regularCharacters = new Set(regular.getCharacterSet());
-    const boldCharacters = new Set(bold.getCharacterSet());
-    const dimensions = paperDimensions(settings);
-    const pageWidth = dimensions.widthMm / 25.4 * 72;
-    const pageHeight = dimensions.heightMm / 25.4 * 72;
-    const unit = pageWidth / layout.width;
-    const page = doc.addPage([pageWidth, pageHeight]);
-    page.drawRectangle({ x: 0, y: 0, width: pageWidth, height: pageHeight, color: hexRgb(settings.colors.background) });
-    const mapBlob = await canvasBlob(mapCanvas);
-    const image = await doc.embedPng(await mapBlob.arrayBuffer());
-    page.drawImage(image, {
-        x: layout.map.x * unit,
-        y: pageHeight - (layout.map.y + layout.map.height) * unit,
-        width: layout.map.width * unit,
-        height: layout.map.height * unit,
-    });
-    if (layout.frame) {
-        page.drawRectangle({
-            x: layout.frame.x * unit,
-            y: pageHeight - (layout.frame.y + layout.frame.height) * unit,
-            width: layout.frame.width * unit,
-            height: layout.frame.height * unit,
-            borderWidth: 1.1 * unit,
-            borderColor: hexRgb(settings.colors.text),
-            borderOpacity: 0.22,
-            opacity: 0,
-        });
-    }
-    for (const rule of layout.rules ?? []) {
-        page.drawLine({
-            start: { x: rule.x1 * unit, y: pageHeight - rule.y1 * unit },
-            end: { x: rule.x2 * unit, y: pageHeight - rule.y2 * unit },
-            thickness: unit, color: hexRgb(settings.colors.text), opacity: rule.opacity ?? 0.18,
-        });
-    }
-    for (const text of layout.texts) {
-        const font: PDFFont = text.weight === 600 ? bold : regular;
-        const characters = text.weight === 600 ? boldCharacters : regularCharacters;
-        const supported = [...text.text].every((character) => characters.has(character.codePointAt(0)!));
-        if (!supported) {
-            // Keep browser fallback glyphs (such as emoji and CJK) visible in print.
-            // Supported captions stay native PDF text; only this line is an image.
-            const fittedSize = browserTextSize(text, measureContext);
-            const pixelsPerUnit = unit * dpi / 72;
-            const caption = document.createElement('canvas');
-            caption.width = Math.ceil(text.maxWidth * pixelsPerUnit);
-            caption.height = Math.ceil(fittedSize * 2.4 * pixelsPerUnit);
-            const context = caption.getContext('2d');
-            if (!context) throw new Error('Your browser could not render the print caption. Try exporting again.');
-            const baseline = fittedSize * 1.5 * pixelsPerUnit;
-            context.font = `${text.weight} ${fittedSize * pixelsPerUnit}px ${POSTER_FONT_FAMILY}`;
-            context.textAlign = text.align === 'left' ? 'left' : 'center';
-            context.fillStyle = settings.colors.text;
-            context.fillText(text.text, text.align === 'left' ? 0 : caption.width / 2, baseline);
-            try {
-                const captionImage = await doc.embedPng(await (await canvasBlob(caption)).arrayBuffer());
-                const captionWidth = caption.width / pixelsPerUnit * unit;
-                const captionHeight = caption.height / pixelsPerUnit * unit;
-                page.drawImage(captionImage, {
-                    x: text.x * unit - (text.align === 'left' ? 0 : captionWidth / 2),
-                    y: pageHeight - text.y * unit - (caption.height - baseline) / pixelsPerUnit * unit,
-                    width: captionWidth, height: captionHeight, opacity: text.opacity,
-                });
-            } finally { caption.width = 1; caption.height = 1; }
-            continue;
-        }
-        const size = fittedTextSize(text, (value, fontSize) => font.widthOfTextAtSize(value, fontSize)) * unit;
-        page.drawText(text.text, {
-            x: text.x * unit - (text.align === 'left' ? 0 : font.widthOfTextAtSize(text.text, size) / 2),
-            y: pageHeight - text.y * unit,
-            size, font, color: hexRgb(settings.colors.text), opacity: text.opacity,
-        });
-    }
-    doc.setTitle(settings.title || 'My route');
-    doc.setSubject(`${settings.location || 'GPX route'} · ${dimensions.widthMm} × ${dimensions.heightMm} mm · ${dpi} DPI map`);
-    doc.setCreator('Waymark');
-    const bytes = await doc.save();
-    return new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'application/pdf' });
 }
 
 /** Render from the poster model, rather than taking a screenshot of the editor. */
@@ -248,7 +138,8 @@ export async function exportPoster({ track, settings, view, format: requestedFor
         onProgress?.(format === 'pdf' ? 'Preparing your print PDF…' : share ? 'Preparing your sharing image…' : 'Preparing your high-resolution image…');
         let blob: Blob;
         if (format === 'pdf') {
-            blob = await createPdf(mapCanvas, layout, settings, dpi, measureContext);
+            const { createPdf } = await import('./export-pdf');
+            blob = await createPdf(mapCanvas, layout, settings, dpi, measureContext, canvasBlob);
         } else {
             canvas = document.createElement('canvas');
             canvas.width = width;

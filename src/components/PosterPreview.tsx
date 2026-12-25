@@ -5,6 +5,9 @@ import { createMapStyle, crossesDateline, updateMapStyle } from '../lib/map-styl
 import { browserTextSize, getPosterLayout, loadPosterFonts, measurePosterText, POSTER_FONT_FAMILY } from '../lib/poster-layout';
 import type { MapView, PosterPreviewProps } from '../lib/types';
 
+// Begin fetching the async MapLibre chunk in parallel with initial React mount.
+if (typeof window !== 'undefined') void loadMapLibre();
+
 export default function PosterPreview({ track, settings, fitRequest, onViewChange, onStatusChange }: PosterPreviewProps) {
     const containerRef = useRef<HTMLDivElement>(null);
     const mapRef = useRef<LibreMap | null>(null);
@@ -150,8 +153,11 @@ export default function PosterPreview({ track, settings, fitRequest, onViewChang
     }, [track, reload]);
 
     useEffect(() => {
-        const map = mapRef.current;
-        if (map) updateMapStyle(map, settings, scaleRef.current);
+        const frame = requestAnimationFrame(() => {
+            const map = mapRef.current;
+            if (map) updateMapStyle(map, settingsRef.current, scaleRef.current);
+        });
+        return () => cancelAnimationFrame(frame);
     }, [settings.colors.background, settings.colors.land, settings.colors.water, settings.colors.roads, settings.colors.text, settings.colors.route, settings.routeWidth, settings.showMarkers, settings.showMapLabels]);
 
     useEffect(() => {
