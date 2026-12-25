@@ -9,7 +9,7 @@ export interface PosterText {
     weight: 400 | 600;
     maxWidth: number;
     opacity: number;
-    align?: 'left' | 'center';
+    align?: 'left' | 'center' | 'right';
 }
 
 export interface PosterRule {
@@ -18,6 +18,8 @@ export interface PosterRule {
     x2: number;
     y2: number;
     opacity?: number;
+    width?: number;
+    color?: 'text' | 'route';
 }
 
 export interface PosterLayout {
@@ -90,52 +92,126 @@ export function getPosterLayout(settings: PosterSettings, measure: TextMeasure =
     const width = 1000;
     const height = width * dimensions.height / dimensions.width;
     const landscape = settings.orientation === 'landscape';
-    const inset = settings.template === 'gallery' ? 85 : 46;
-    const mapHeight = height * (settings.template === 'gallery'
+    const gallery = settings.template === 'gallery';
+    const minimal = settings.template === 'minimal';
+
+    const inset = gallery ? 90 : minimal ? 34 : 46;
+    const mapHeight = height * (gallery
         ? (landscape ? 0.57 : 0.65)
-        : settings.template === 'minimal' ? (landscape ? 0.68 : 0.79) : (landscape ? 0.62 : 0.74));
+        : minimal
+            ? (landscape ? 0.665 : 0.775)
+            : (landscape ? 0.61 : 0.725));
     const map = { x: inset, y: inset, width: width - inset * 2, height: mapHeight - inset };
-    const frame = settings.template === 'gallery'
-        ? { x: 58, y: 58, width: width - 116, height: map.height + 54 }
+    const frame = gallery
+        ? { x: 60, y: 60, width: width - 120, height: map.height + 60 }
         : undefined;
     const captionTop = frame ? frame.y + frame.height : map.y + map.height;
-    const captionInset = 24;
-    const availableHeight = height - captionTop - captionInset - 32;
+    const captionInset = gallery ? 26 : minimal ? 22 : 24;
+    const availableHeight = height - captionTop - captionInset - (gallery ? 34 : 28);
     const textWidth = width - inset * 2;
     const texts: PosterText[] = [];
-    const add = createTextAdder(texts, textWidth);
-    const titleLines = wrapShareText(settings.title, 32);
+    const rules: PosterRule[] = [];
+    const align: PosterText['align'] = minimal ? 'left' : 'center';
+    const anchorX = minimal ? inset : width / 2;
+    const add = createTextAdder(texts, textWidth, align);
+
+    const titleLines = wrapShareText(settings.title, minimal ? 34 : 32);
     const metadataLines = getMetadataLines(settings, 58);
-    const headingSize = settings.template === 'gallery' ? 60 : settings.template === 'minimal' ? 50 : 56;
+    const headingSize = gallery ? 58 : minimal ? 52 : 56;
     const titleSize = sharedLineSize(titleLines, landscape ? headingSize * 0.78 : headingSize, textWidth, 600, measure);
     const metadataSize = sharedLineSize(metadataLines, landscape ? 25 : 28, textWidth, 400, measure);
     const valueSize = landscape ? 36 : 40;
     const labelSize = landscape ? 18 : 20;
+
+    const hasHeader = titleLines.length > 0 || metadataLines.length > 0;
+    const accentBlock = hasHeader && (gallery || minimal) ? (landscape ? 14 : 18) : 0;
     const titleHeight = titleLines.length ? titleSize * (1 + (titleLines.length - 1) * 1.12) : 0;
     const metadataHeight = metadataLines.length ? metadataSize * (1 + (metadataLines.length - 1) * 1.2) : 0;
-    const metadataGap = titleHeight && metadataHeight ? 10 : 0;
-    const statsGap = settings.showStats && (titleHeight || metadataHeight) ? (landscape ? 24 : 28) : 0;
+    const metadataGap = titleHeight && metadataHeight ? (minimal ? 8 : 10) : 0;
+    const statsGap = settings.showStats && hasHeader ? (landscape ? 26 : 32) : 0;
     const statsHeight = settings.showStats ? valueSize + 8 + labelSize : 0;
-    const contentHeight = titleHeight + metadataGap + metadataHeight + statsGap + statsHeight;
+    const contentHeight = accentBlock + titleHeight + metadataGap + metadataHeight + statsGap + statsHeight;
+
     // Scale the whole caption together only when long copy must fit a short
     // landscape print. Ordinary captions keep the larger, readable type sizes.
-    const scale = Math.min(1, availableHeight / (contentHeight + 8));
-    const leadingSpace = Math.min(24, (availableHeight - (contentHeight + 8) * scale) / 2);
+    const scale = Math.min(1, availableHeight / Math.max(contentHeight + 8, 1));
+    const leadingSpace = Math.min(gallery ? 28 : 22, Math.max(0, (availableHeight - (contentHeight + 8) * scale) / 2));
     let cursor = captionTop + captionInset + leadingSpace;
-    titleLines.forEach((line, index) => add(line, width / 2, cursor + titleSize * (1 + index * 1.12) * scale, titleSize * scale, 600));
+
+    if (gallery && hasHeader) {
+        const barWidth = 54;
+        rules.push({
+            x1: width / 2 - barWidth / 2,
+            y1: cursor + 4 * scale,
+            x2: width / 2 + barWidth / 2,
+            y2: cursor + 4 * scale,
+            width: 2.5,
+            opacity: 0.9,
+            color: 'route',
+        });
+        cursor += accentBlock * scale;
+    } else if (minimal && hasHeader) {
+        const accentWidth = 64;
+        const ruleY = cursor + 4 * scale;
+        rules.push({
+            x1: inset,
+            y1: ruleY,
+            x2: width - inset,
+            y2: ruleY,
+            width: 1,
+            opacity: 0.14,
+        });
+        rules.push({
+            x1: inset,
+            y1: ruleY,
+            x2: inset + accentWidth,
+            y2: ruleY,
+            width: 3,
+            opacity: 0.92,
+            color: 'route',
+        });
+        cursor += accentBlock * scale;
+    }
+
+    titleLines.forEach((line, index) => add(line, anchorX, cursor + titleSize * (1 + index * 1.12) * scale, titleSize * scale, 600));
     cursor += (titleHeight + metadataGap) * scale;
-    metadataLines.forEach((line, index) => add(line, width / 2, cursor + metadataSize * (1 + index * 1.2) * scale, metadataSize * scale, 400, textWidth, 0.8));
+    metadataLines.forEach((line, index) => add(line, anchorX, cursor + metadataSize * (1 + index * 1.2) * scale, metadataSize * scale, 400, textWidth, gallery ? 0.74 : 0.78));
     cursor += (metadataHeight + statsGap) * scale;
+
     if (settings.showStats) {
-        posterStats(settings).forEach((stat, index) => {
-            const columnWidth = textWidth / 3;
-            const x = inset + columnWidth * (index + 0.5);
-            add(stat.value, x, cursor + valueSize * scale, valueSize * scale, 600, columnWidth - 24);
-            add(stat.label, x, cursor + (valueSize + 8 + labelSize) * scale, labelSize * scale, 400, columnWidth - 24, 0.74);
+        const stats = posterStats(settings);
+        const ruleY = cursor - Math.round((landscape ? 13 : 16) * scale);
+        if (hasHeader) {
+            if (gallery) {
+                const span = textWidth * 0.68;
+                rules.push({ x1: width / 2 - span / 2, y1: ruleY, x2: width / 2 + span / 2, y2: ruleY, opacity: 0.16 });
+            } else {
+                rules.push({ x1: inset, y1: ruleY, x2: width - inset, y2: ruleY, opacity: minimal ? 0.13 : 0.18 });
+            }
+        }
+        const columnWidth = textWidth / 3;
+        stats.forEach((stat, index) => {
+            const x = minimal
+                ? inset + columnWidth * index
+                : inset + columnWidth * (index + 0.5);
+            const colMaxWidth = minimal ? columnWidth - 18 : columnWidth - 24;
+            add(stat.value, x, cursor + valueSize * scale, valueSize * scale, 600, colMaxWidth, 1, align);
+            add(stat.label, x, cursor + (valueSize + 8 + labelSize) * scale, labelSize * scale, 400, colMaxWidth, 0.64, align);
+            if (!minimal && index < 2) {
+                const dividerX = inset + columnWidth * (index + 1);
+                rules.push({
+                    x1: dividerX,
+                    y1: cursor + 8 * scale,
+                    x2: dividerX,
+                    y2: cursor + (valueSize + 4 + labelSize) * scale,
+                    opacity: gallery ? 0.11 : 0.14,
+                });
+            }
         });
     }
     return {
         width, height, map, texts, frame,
+        ...(rules.length ? { rules } : {}),
     };
 }
 
@@ -185,7 +261,8 @@ function getShareLayout(settings: PosterSettings, measure: TextMeasure): PosterL
     const height = width * dimensions.height / dimensions.width;
     const story = settings.shareSize === 'story';
     const gallery = settings.template === 'gallery';
-    const inset = gallery ? 60 : 40;
+    const minimal = settings.template === 'minimal';
+    const inset = gallery ? 62 : minimal ? 32 : 42;
     const frameInset = gallery ? 16 : 0;
     // Headings and statistics remain clear of Story controls; the map takes the
     // remaining space, including space released by hidden or empty details.
@@ -194,39 +271,56 @@ function getShareLayout(settings: PosterSettings, measure: TextMeasure): PosterL
     const textWidth = width - inset * 2;
     const texts: PosterText[] = [];
     const rules: PosterRule[] = [];
-    const add = createTextAdder(texts, textWidth, 'left');
+    const headerAlign: PosterText['align'] = gallery ? 'center' : 'left';
+    const headerX = gallery ? width / 2 : inset;
+    const add = createTextAdder(texts, textWidth, headerAlign);
 
     const titleLines = wrapShareText(settings.title, 34);
     const metadataLines = getMetadataLines(settings, 64);
-    const titleSize = sharedLineSize(titleLines, settings.template === 'minimal' ? 48 : 52, textWidth, 600, measure);
+    const hasHeader = titleLines.length > 0 || metadataLines.length > 0;
+    const titleSize = sharedLineSize(titleLines, minimal ? 48 : gallery ? 52 : 52, textWidth, 600, measure);
     const metadataSize = sharedLineSize(metadataLines, 26, textWidth, 400, measure);
     let headerBottom = top;
+
+    if (minimal && hasHeader) {
+        rules.push({ x1: inset, y1: top + 2, x2: inset + 56, y2: top + 2, width: 3, opacity: 0.92, color: 'route' });
+        headerBottom += 14;
+    }
+
     titleLines.forEach((line, index) => {
-        const y = top + titleSize + index * titleSize * 1.14;
-        add(line, inset, y, titleSize, 600);
+        const y = headerBottom + titleSize + index * titleSize * 1.14;
+        add(line, headerX, y, titleSize, 600);
         headerBottom = y + 8;
     });
     if (metadataLines.length) {
         const metadataTop = headerBottom + (titleLines.length ? 4 : 0);
         metadataLines.forEach((line, index) => {
             const y = metadataTop + metadataSize + index * metadataSize * 1.2;
-            add(line, inset, y, metadataSize, 400, textWidth, 0.72);
+            add(line, headerX, y, metadataSize, 400, textWidth, 0.72);
             headerBottom = y + 6;
         });
     }
+    if (gallery && hasHeader) {
+        rules.push({ x1: width / 2 - 26, y1: headerBottom + 10, x2: width / 2 + 26, y2: headerBottom + 10, width: 2.5, opacity: 0.88, color: 'route' });
+        headerBottom += 16;
+    }
 
     const mapBottom = settings.showStats ? bottom - 138 - frameInset : bottom - 36 - frameInset;
-    const mapTop = headerBottom + (titleLines.length || metadataLines.length ? 26 + frameInset : frameInset);
+    const mapTop = headerBottom + (hasHeader ? (gallery ? 20 : 24) + frameInset : frameInset);
     const map = { x: inset, y: mapTop, width: textWidth, height: mapBottom - mapTop };
     if (settings.showStats) {
         const ruleY = bottom - 110;
-        rules.push({ x1: inset, y1: ruleY, x2: width - inset, y2: ruleY });
+        rules.push({ x1: inset, y1: ruleY, x2: width - inset, y2: ruleY, opacity: minimal ? 0.14 : 0.18 });
         const columnWidth = textWidth / 3;
         posterStats(settings).forEach((stat, index) => {
-            const x = inset + columnWidth * (index + 0.5);
-            add(stat.value, x, bottom - 58, 42, 600, columnWidth - 28, 1, 'center');
-            add(stat.label, x, bottom - 28, 22, 400, columnWidth - 28, 0.6, 'center');
-            if (index < 2) {
+            const statAlign: PosterText['align'] = minimal ? 'left' : 'center';
+            const x = minimal
+                ? inset + columnWidth * index
+                : inset + columnWidth * (index + 0.5);
+            const colMax = minimal ? columnWidth - 18 : columnWidth - 28;
+            add(stat.value, x, bottom - 58, 42, 600, colMax, 1, statAlign);
+            add(stat.label, x, bottom - 28, 22, 400, colMax, 0.6, statAlign);
+            if (!minimal && index < 2) {
                 const dividerX = inset + columnWidth * (index + 1);
                 rules.push({ x1: dividerX, y1: bottom - 82, x2: dividerX, y2: bottom - 24, opacity: 0.13 });
             }
@@ -243,33 +337,50 @@ function getWideShareLayout(settings: PosterSettings, measure: TextMeasure): Pos
     const width = 1000;
     const height = width * dimensions.height / dimensions.width;
     const gallery = settings.template === 'gallery';
+    const minimal = settings.template === 'minimal';
     const inset = gallery ? 48 : 32;
     const captionX = 640;
     const captionWidth = width - captionX - 32;
     const titleLines = wrapShareText(settings.title, 21, 3);
     const metadataLines = getMetadataLines(settings, 30, 3);
-    const titleSize = sharedLineSize(titleLines, settings.template === 'minimal' ? 36 : 40, captionWidth, 600, measure);
+    const titleSize = sharedLineSize(titleLines, minimal ? 36 : 40, captionWidth, 600, measure);
     const metadataSize = sharedLineSize(metadataLines, 22, captionWidth, 400, measure);
-    const hasCaptions = titleLines.length > 0 || metadataLines.length > 0 || settings.showStats;
+    const hasHeader = titleLines.length > 0 || metadataLines.length > 0;
+    const hasCaptions = hasHeader || settings.showStats;
     const map = { x: inset, y: inset, width: hasCaptions ? 604 - inset : width - inset * 2, height: height - inset * 2 - 24 };
+    const accentBlock = hasHeader && (minimal || gallery) ? 16 : 0;
     const titleLeading = titleSize * 1.15;
     const metadataLeading = metadataSize * 1.22;
     const titleHeight = titleLines.length ? titleSize + (titleLines.length - 1) * titleLeading : 0;
     const metadataHeight = metadataLines.length ? metadataSize + (metadataLines.length - 1) * metadataLeading : 0;
     const metadataGap = titleLines.length && metadataLines.length ? 12 : 0;
     const statsHeight = settings.showStats ? 190 : 0;
-    const statsGap = statsHeight && (titleHeight || metadataHeight) ? 26 : 0;
-    const contentHeight = titleHeight + metadataGap + metadataHeight + statsGap + statsHeight;
+    const statsGap = statsHeight && hasHeader ? 26 : 0;
+    const contentHeight = accentBlock + titleHeight + metadataGap + metadataHeight + statsGap + statsHeight;
     let cursor = Math.max(inset, (map.height - contentHeight) / 2 + map.y);
     const texts: PosterText[] = [];
     const rules: PosterRule[] = [];
     const add = createTextAdder(texts, captionWidth, 'left');
+
+    if (accentBlock) {
+        rules.push({
+            x1: captionX,
+            y1: cursor + 2,
+            x2: captionX + (minimal ? 56 : 44),
+            y2: cursor + 2,
+            width: minimal ? 3 : 2.5,
+            opacity: 0.9,
+            color: 'route',
+        });
+        cursor += accentBlock;
+    }
+
     titleLines.forEach((line, index) => add(line, captionX, cursor + titleSize + index * titleLeading, titleSize, 600));
     cursor += titleHeight + metadataGap;
     metadataLines.forEach((line, index) => add(line, captionX, cursor + metadataSize + index * metadataLeading, metadataSize, 400, captionWidth, 0.72));
     cursor += metadataHeight + statsGap;
     if (settings.showStats) {
-        if (titleHeight || metadataHeight) rules.push({ x1: captionX, y1: cursor - 12, x2: captionX + captionWidth, y2: cursor - 12 });
+        if (hasHeader) rules.push({ x1: captionX, y1: cursor - 12, x2: captionX + captionWidth, y2: cursor - 12 });
         posterStats(settings).forEach((stat, index) => {
             add(stat.value, captionX, cursor + 34 + index * 64, 34, 600);
             add(stat.label, captionX, cursor + 60 + index * 64, 19, 400, captionWidth, 0.6);

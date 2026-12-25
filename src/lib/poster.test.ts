@@ -43,10 +43,11 @@ describe('poster geometry', () => {
                     expect(layout.map.x + layout.map.width).toBeLessThan(layout.width);
                     expect(layout.map.height).toBeGreaterThan(0);
                     for (const text of layout.texts) {
+                        const left = text.align === 'left' ? text.x : text.align === 'right' ? text.x - text.maxWidth : text.x - text.maxWidth / 2;
                         expect(text.y - text.size).toBeGreaterThan(mapBottom);
                         expect(text.y).toBeLessThan(layout.height);
-                        expect(text.x - text.maxWidth / 2).toBeGreaterThanOrEqual(0);
-                        expect(text.x + text.maxWidth / 2).toBeLessThanOrEqual(layout.width);
+                        expect(left).toBeGreaterThanOrEqual(0);
+                        expect(left + text.maxWidth).toBeLessThanOrEqual(layout.width);
                     }
                     expect(layout.texts.some((text) => /©|OpenStreetMap|OpenMapTiles|OpenFreeMap/.test(text.text))).toBe(false);
                 }
@@ -65,7 +66,7 @@ describe('poster geometry', () => {
         for (const paper of PAPER_SIZES) {
             for (const orientation of ['portrait', 'landscape'] as Orientation[]) {
                 for (const template of ['classic', 'gallery', 'minimal'] as TemplateId[]) {
-                    const settings = { ...DEFAULT_SETTINGS, paperSize: paper.id, orientation, template, distance: '7.20 km', duration: '43:10', pace: '6:00 /km' };
+                    const settings = { ...DEFAULT_SETTINGS, paperSize: paper.id, orientation, template, distance: '7.20 km', duration: '43:10', pace: '6:00/km' };
                     const full = getPosterLayout(settings);
                     expect(full.texts[0].size).toBeGreaterThanOrEqual(36);
                     expect(full.texts.find((text) => text.text.includes(settings.location))?.size).toBeGreaterThanOrEqual(24);

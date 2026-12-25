@@ -203,29 +203,6 @@
   background: rgba(23, 103, 92, 0.44);
 }
 
-/* Small map illustrations are clearer here than as long pseudo-element utilities. */
-.thumbnail-map::before {
-  content: "";
-  position: absolute;
-  width: 150%;
-  height: 6px;
-  background: rgba(255, 255, 255, 0.85);
-  top: 46%;
-  left: -20%;
-  transform: rotate(-32deg);
-}
-
-.thumbnail-map::after {
-  content: "";
-  position: absolute;
-  width: 20%;
-  height: 110%;
-  background: #bed5dc;
-  top: -5%;
-  left: 69%;
-  transform: rotate(14deg);
-}
-
 /* Studio drafting surface with subtle cartographic grid and ambient edge depth. */
 .preview-stage {
   background-color: var(--color-studio);

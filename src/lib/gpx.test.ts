@@ -156,14 +156,14 @@ describe('parseGpx', () => {
 describe('formatTrackStats', () => {
     it('formats metric and imperial units consistently', () => {
         const result = { ...createDemoTrack(), distanceKm: 10, elapsedSeconds: 3600 };
-        expect(formatTrackStats(result, 'metric')).toEqual({ distance: '10.00 km', duration: '1:00:00', pace: '6:00 /km', date: '7 Oct 2026' });
-        expect(formatTrackStats(result, 'imperial')).toEqual({ distance: '6.21 mi', duration: '1:00:00', pace: '9:39 /mi', date: '7 Oct 2026' });
+        expect(formatTrackStats(result, 'metric')).toEqual({ distance: '10.00 km', duration: '1:00:00', pace: '6:00/km', date: '7 Oct 2026' });
+        expect(formatTrackStats(result, 'imperial')).toEqual({ distance: '6.21 mi', duration: '1:00:00', pace: '9:39/mi', date: '7 Oct 2026' });
     });
 
     it('uses the selected time for both pace and average speed in either unit system', () => {
         const result = { ...createDemoTrack(), distanceKm: 10, elapsedSeconds: 3600, movingSeconds: 1800 };
-        expect(formatTrackStats(result, 'metric', 'moving')).toMatchObject({ duration: '30:00', pace: '3:00 /km' });
-        expect(formatTrackStats(result, 'imperial', 'moving')).toMatchObject({ duration: '30:00', pace: '4:50 /mi' });
+        expect(formatTrackStats(result, 'metric', 'moving')).toMatchObject({ duration: '30:00', pace: '3:00/km' });
+        expect(formatTrackStats(result, 'imperial', 'moving')).toMatchObject({ duration: '30:00', pace: '4:50/mi' });
         expect(formatTrackStats(result, 'metric', 'moving', 'Avg. speed')).toMatchObject({ duration: '30:00', pace: '20.0 km/h' });
         expect(formatTrackStats(result, 'imperial', 'moving', 'Avg. speed').pace).toBe('12.4 mph');
         expect(formatTrackStats(result, 'metric', 'elapsed', 'Avg. speed')).toMatchObject({ duration: '1:00:00', pace: '10.0 km/h' });

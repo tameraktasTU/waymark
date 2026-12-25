@@ -512,6 +512,7 @@ export default function PrintEditor() {
                                     </SectionHeading>
                                     <TemplatePicker
                                         value={settings.template}
+                                        colors={settings.colors}
                                         onChange={(template) => updateSettings({ template })}
                                     />
                                     <PalettePicker
@@ -675,7 +676,7 @@ export default function PrintEditor() {
                                                 onChange={(pace) => updateSettings({ pace })}
                                                 placeholder={
                                                     settings.paceLabel === "Pace"
-                                                        ? "e.g. 5:30 /km"
+                                                        ? "e.g. 5:30/km"
                                                         : "e.g. 12.5 km/h"
                                                 }
                                                 maxLength={25}

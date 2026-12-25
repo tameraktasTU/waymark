@@ -208,13 +208,25 @@ export default function PosterPreview({ track, settings, fitRequest, onViewChang
                 aria-hidden="true"
             >
                 {layout.frame && <rect {...layout.frame} fill="none" stroke={settings.colors.text} strokeOpacity="0.22" strokeWidth="1.1" />}
-                {layout.rules?.map((rule, index) => <line key={`rule-${index}`} x1={rule.x1} y1={rule.y1} x2={rule.x2} y2={rule.y2} stroke={settings.colors.text} strokeOpacity={rule.opacity ?? 0.18} strokeWidth="1" />)}
+                {layout.rules?.map((rule, index) => (
+                    <line
+                        key={`rule-${index}`}
+                        x1={rule.x1}
+                        y1={rule.y1}
+                        x2={rule.x2}
+                        y2={rule.y2}
+                        stroke={rule.color === 'route' ? settings.colors.route : settings.colors.text}
+                        strokeOpacity={rule.opacity ?? 0.18}
+                        strokeWidth={rule.width ?? 1}
+                        strokeLinecap={rule.color === 'route' ? 'round' : undefined}
+                    />
+                ))}
                 {layout.texts.map((text, index) => (
                     <text
                         key={index}
                         x={text.x}
                         y={text.y}
-                        textAnchor={text.align === 'left' ? 'start' : 'middle'}
+                        textAnchor={text.align === 'left' ? 'start' : text.align === 'right' ? 'end' : 'middle'}
                         fill={settings.colors.text}
                         opacity={text.opacity}
                         fontFamily={POSTER_FONT_FAMILY}

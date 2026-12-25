@@ -7,36 +7,57 @@ const TEMPLATES: {
     id: TemplateId;
     name: string;
     description: string;
-    thumbnailClasses: string;
 }[] = [
-        {
-            id: "classic",
-            name: "The classic",
-            description: "A map with a story",
-            thumbnailClasses:
-                "h-23 p-2 [&>.thumbnail-map]:h-13.5 mobile:h-27 mobile:p-2.75 mobile:[&>.thumbnail-map]:h-17.5 small:h-22 small:p-2 small:[&>.thumbnail-map]:h-13.5",
-        },
-        {
-            id: "gallery",
-            name: "Gallery",
-            description: "Room to breathe",
-            thumbnailClasses:
-                "h-23 p-3 [&>.thumbnail-map]:h-11.5 mobile:h-27 mobile:px-4 mobile:py-3.75 mobile:[&>.thumbnail-map]:h-16 small:h-22 small:px-2.75 small:py-3 small:[&>.thumbnail-map]:h-11.5",
-        },
-        {
-            id: "minimal",
-            name: "Minimal",
-            description: "Let the route speak",
-            thumbnailClasses:
-                "h-23 p-2 [&>.thumbnail-map]:h-16 [&>.thumbnail-text]:w-[65%] [&>.thumbnail-text]:self-start [&>.thumbnail-subtext]:hidden mobile:h-27 mobile:p-2.75 mobile:[&>.thumbnail-map]:h-20.25 small:h-22 small:p-2 small:[&>.thumbnail-map]:h-15.5",
-        },
-    ];
+    {
+        id: "classic",
+        name: "The classic",
+        description: "Centered & balanced",
+    },
+    {
+        id: "gallery",
+        name: "Gallery",
+        description: "Framed print mat",
+    },
+    {
+        id: "minimal",
+        name: "Minimal",
+        description: "Editorial left grid",
+    },
+];
+
+function MiniMap({ colors, className }: { colors: PosterColors; className: string }) {
+    return (
+        <span
+            className={`relative block w-full overflow-hidden rounded-xs ${className}`}
+            style={{ background: colors.land }}
+        >
+            <span
+                className="absolute -top-1 left-[68%] h-[130%] w-[22%] rotate-14"
+                style={{ background: colors.water }}
+            />
+            <span
+                className="absolute top-[46%] -left-[20%] h-1 w-[145%] -rotate-30 opacity-85"
+                style={{ background: colors.roads }}
+            />
+            <svg viewBox="0 0 60 60" className="absolute inset-0 z-1 size-full">
+                <path
+                    d="M14 42C8 25 33 39 31 19S49 13 47 34 26 51 14 42"
+                    stroke={colors.route}
+                    className="fill-none stroke-[2.3]"
+                    strokeLinecap="round"
+                />
+            </svg>
+        </span>
+    );
+}
 
 export function TemplatePicker({
     value,
+    colors,
     onChange,
 }: {
     value: TemplateId;
+    colors: PosterColors;
     onChange: (value: TemplateId) => void;
 }) {
     return (
@@ -52,23 +73,88 @@ export function TemplatePicker({
                         aria-label={`${template.name} template`}
                     >
                         <span
-                            className={`template-thumbnail relative flex flex-col items-center gap-1.25 rounded-lg border border-border-strong bg-white shadow-[0_1px_3px_rgba(23,47,42,0.06)] transition-[border-color,box-shadow,transform] duration-150 group-hover:-translate-y-0.5 group-hover:border-[#9ebbb0] group-aria-pressed:border-evergreen group-aria-pressed:shadow-[0_0_0_1.5px_#17675c,0_4px_10px_rgba(23,103,92,0.12)] ${template.thumbnailClasses}`}
+                            className="template-thumbnail relative flex h-25 flex-col overflow-hidden rounded-lg border border-border-strong shadow-[0_1px_3px_rgba(23,47,42,0.08)] transition-[border-color,box-shadow,transform] duration-150 group-hover:-translate-y-0.5 group-hover:border-[#9ebbb0] group-aria-pressed:border-evergreen group-aria-pressed:shadow-[0_0_0_1.5px_#17675c,0_4px_10px_rgba(23,103,92,0.14)] mobile:h-27 small:h-23"
+                            style={{ background: colors.background }}
                             aria-hidden="true"
                         >
-                            <span className="thumbnail-map relative w-full overflow-hidden rounded-xs bg-[#dde6dc]">
-                                <svg
-                                    viewBox="0 0 60 60"
-                                    className="absolute inset-0 z-1 size-full"
-                                >
-                                    <path
-                                        d="M14 42C8 25 33 39 31 19S49 13 47 34 26 51 14 42"
-                                        className="fill-none stroke-[#e3694b] stroke-[2.2]"
-                                        strokeLinecap="round"
+                            {template.id === "classic" && (
+                                <span className="flex size-full flex-col items-center p-1.75">
+                                    <MiniMap colors={colors} className="min-h-0 flex-1" />
+                                    <span
+                                        className="mt-1.75 block h-0.75 w-[58%] rounded-full"
+                                        style={{ background: colors.text }}
                                     />
-                                </svg>
-                            </span>
-                            <span className="thumbnail-text block h-0.75 w-[52%] rounded-full bg-[#455e53]" />
-                            <span className="thumbnail-subtext block h-0.5 w-[34%] rounded-full bg-[#a8b8ae]" />
+                                    <span
+                                        className="mt-0.75 block h-0.5 w-[38%] rounded-full opacity-45"
+                                        style={{ background: colors.text }}
+                                    />
+                                    <span
+                                        className="mt-1.5 block h-px w-full opacity-20"
+                                        style={{ background: colors.text }}
+                                    />
+                                    <span className="mt-1.25 grid w-full grid-cols-3 gap-1">
+                                        {[0, 1, 2].map((col) => (
+                                            <span key={col} className="flex flex-col items-center gap-0.5">
+                                                <span
+                                                    className="block h-0.5 w-3.5 rounded-full opacity-80"
+                                                    style={{ background: colors.text }}
+                                                />
+                                                <span
+                                                    className="block h-px w-2.5 rounded-full opacity-35"
+                                                    style={{ background: colors.text }}
+                                                />
+                                            </span>
+                                        ))}
+                                    </span>
+                                </span>
+                            )}
+
+                            {template.id === "gallery" && (
+                                <span className="flex size-full flex-col items-center px-2.5 pt-2.5 pb-2">
+                                    <span
+                                        className="flex min-h-0 w-full flex-1 border p-1"
+                                        style={{ borderColor: `color-mix(in srgb, ${colors.text} 26%, transparent)` }}
+                                    >
+                                        <MiniMap colors={colors} className="size-full" />
+                                    </span>
+                                    <span
+                                        className="mt-1.75 block h-0.5 w-3.5 rounded-full"
+                                        style={{ background: colors.route }}
+                                    />
+                                    <span
+                                        className="mt-1.25 block h-0.75 w-[54%] rounded-full"
+                                        style={{ background: colors.text }}
+                                    />
+                                    <span
+                                        className="mt-0.75 block h-0.5 w-[34%] rounded-full opacity-45"
+                                        style={{ background: colors.text }}
+                                    />
+                                </span>
+                            )}
+
+                            {template.id === "minimal" && (
+                                <span className="flex size-full flex-col items-start p-1.5">
+                                    <MiniMap colors={colors} className="min-h-0 flex-1" />
+                                    <span
+                                        className="mt-1.5 block h-0.5 w-4 rounded-full"
+                                        style={{ background: colors.route }}
+                                    />
+                                    <span
+                                        className="mt-1 block h-0.75 w-[64%] rounded-full"
+                                        style={{ background: colors.text }}
+                                    />
+                                    <span className="mt-1.25 grid w-full grid-cols-3 gap-1">
+                                        {[0, 1, 2].map((col) => (
+                                            <span
+                                                key={col}
+                                                className="block h-0.5 w-3 rounded-full opacity-55"
+                                                style={{ background: colors.text }}
+                                            />
+                                        ))}
+                                    </span>
+                                </span>
+                            )}
+
                             {value === template.id && (
                                 <span className="template-check absolute top-1.25 right-1.25 z-2 grid size-4.25 place-items-center rounded-full bg-evergreen text-white shadow-[0_1px_3px_rgba(23,47,42,0.28)]">
                                     <Check size={10} strokeWidth={3} />

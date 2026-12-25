@@ -65,7 +65,9 @@ export async function createPdf(
         page.drawLine({
             start: { x: rule.x1 * unit, y: pageHeight - rule.y1 * unit },
             end: { x: rule.x2 * unit, y: pageHeight - rule.y2 * unit },
-            thickness: unit, color: hexRgb(settings.colors.text), opacity: rule.opacity ?? 0.18,
+            thickness: (rule.width ?? 1) * unit,
+            color: hexRgb(rule.color === 'route' ? settings.colors.route : settings.colors.text),
+            opacity: rule.opacity ?? 0.18,
         });
     }
     for (const text of layout.texts) {
@@ -84,15 +86,17 @@ export async function createPdf(
             if (!context) throw new Error('Your browser could not render the print caption. Try exporting again.');
             const baseline = fittedSize * 1.5 * pixelsPerUnit;
             context.font = `${text.weight} ${fittedSize * pixelsPerUnit}px ${POSTER_FONT_FAMILY}`;
-            context.textAlign = text.align === 'left' ? 'left' : 'center';
+            context.textAlign = text.align === 'left' ? 'left' : text.align === 'right' ? 'right' : 'center';
             context.fillStyle = settings.colors.text;
-            context.fillText(text.text, text.align === 'left' ? 0 : caption.width / 2, baseline);
+            const drawX = text.align === 'left' ? 0 : text.align === 'right' ? caption.width : caption.width / 2;
+            context.fillText(text.text, drawX, baseline);
             try {
                 const captionImage = await doc.embedPng(await (await toBlob(caption)).arrayBuffer());
                 const captionWidth = caption.width / pixelsPerUnit * unit;
                 const captionHeight = caption.height / pixelsPerUnit * unit;
+                const offsetX = text.align === 'left' ? 0 : text.align === 'right' ? captionWidth : captionWidth / 2;
                 page.drawImage(captionImage, {
-                    x: text.x * unit - (text.align === 'left' ? 0 : captionWidth / 2),
+                    x: text.x * unit - offsetX,
                     y: pageHeight - text.y * unit - (caption.height - baseline) / pixelsPerUnit * unit,
                     width: captionWidth, height: captionHeight, opacity: text.opacity,
                 });
@@ -100,8 +104,10 @@ export async function createPdf(
             continue;
         }
         const size = fittedTextSize(text, (value, fontSize) => font.widthOfTextAtSize(value, fontSize)) * unit;
+        const textWidth = font.widthOfTextAtSize(text.text, size);
+        const offsetX = text.align === 'left' ? 0 : text.align === 'right' ? textWidth : textWidth / 2;
         page.drawText(text.text, {
-            x: text.x * unit - (text.align === 'left' ? 0 : font.widthOfTextAtSize(text.text, size) / 2),
+            x: text.x * unit - offsetX,
             y: pageHeight - text.y * unit,
             size, font, color: hexRgb(settings.colors.text), opacity: text.opacity,
         });

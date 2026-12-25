@@ -162,8 +162,9 @@ export async function exportPoster({ track, settings, view, format: requestedFor
             }
             for (const rule of layout.rules ?? []) {
                 context.globalAlpha = rule.opacity ?? 0.18;
-                context.strokeStyle = settings.colors.text;
-                context.lineWidth = 1;
+                context.strokeStyle = rule.color === 'route' ? settings.colors.route : settings.colors.text;
+                context.lineWidth = rule.width ?? 1;
+                context.lineCap = rule.color === 'route' ? 'round' : 'butt';
                 context.beginPath();
                 context.moveTo(rule.x1, rule.y1);
                 context.lineTo(rule.x2, rule.y2);
@@ -173,7 +174,7 @@ export async function exportPoster({ track, settings, view, format: requestedFor
             for (const text of layout.texts) {
                 const size = browserTextSize(text, context);
                 context.font = `${text.weight} ${size}px ${POSTER_FONT_FAMILY}`;
-                context.textAlign = text.align === 'left' ? 'left' : 'center';
+                context.textAlign = text.align === 'left' ? 'left' : text.align === 'right' ? 'right' : 'center';
                 context.globalAlpha = text.opacity;
                 context.fillText(text.text, text.x, text.y);
             }

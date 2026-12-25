@@ -206,7 +206,7 @@ export function formatTrackStats(
         pace: hasPace
             ? paceLabel === 'Avg. speed'
                 ? `${(distance / (seconds / 3600)).toFixed(1)} ${units === 'imperial' ? 'mph' : 'km/h'}`
-                : `${clockTime(seconds / distance)} /${suffix}`
+                : `${clockTime(seconds / distance)}/${suffix}`
             : '—',
         date: start && Number.isFinite(start.getTime()) ? new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(start) : '—',
     };
