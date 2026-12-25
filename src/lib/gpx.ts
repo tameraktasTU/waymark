@@ -5,6 +5,7 @@ const EARTH_RADIUS_KM = 6371.0088;
 const MAX_FILE_BYTES = 20 * 1024 * 1024;
 const MOVING_SPEED_KMH = 1;
 const MOVING_WINDOW_SECONDS = 10;
+const ELEVATION_THRESHOLD_M = 3;
 const DECIMAL_NUMBER = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
 
 function children(element: Element, name: string): Element[] {
@@ -60,24 +61,53 @@ function distanceBetween(a: TrackPoint, b: TrackPoint): number {
 }
 
 /** Estimate movement only after all timestamps have been validated. */
-function estimateMovingSeconds(segments: TrackPoint[][]): number {
+function estimateMovingSeconds(segments: TrackPoint[][], segmentTimes: number[][]): number {
     let movingSeconds = 0;
-    for (const segment of segments) {
+    for (let segmentIndex = 0; segmentIndex < segments.length; segmentIndex++) {
+        const segment = segments[segmentIndex];
+        const times = segmentTimes[segmentIndex];
         let windowStart = 0;
         for (let index = 1; index < segment.length; index++) {
-            const start = segment[windowStart];
-            const end = segment[index];
-            const seconds = (Date.parse(end.time!) - Date.parse(start.time!)) / 1000;
+            const seconds = (times[index] - times[windowStart]) / 1000;
+            if (seconds <= 0) continue;
             // Compare displacement over a short window instead of adding every GPS
             // wobble. Sparse recordings and the final partial window use their actual
             // sample interval. Never bridge the gap between separate segments.
             if (seconds < MOVING_WINDOW_SECONDS && index !== segment.length - 1) continue;
-            const speedKmh = distanceBetween(start, end) / seconds * 3600;
+            const speedKmh = distanceBetween(segment[windowStart], segment[index]) / seconds * 3600;
             if (speedKmh >= MOVING_SPEED_KMH) movingSeconds += seconds;
             windowStart = index;
         }
     }
     return movingSeconds;
+}
+
+/** Sum climbs per segment using a hysteresis deadband to filter GPS altitude jitter. */
+function calculateElevationGain(segments: TrackPoint[][]): number | undefined {
+    let gain = 0;
+    let hasElevation = false;
+    for (const segment of segments) {
+        let anchor: number | undefined;
+        for (const point of segment) {
+            if (point.elevation === undefined) {
+                anchor = undefined;
+                continue;
+            }
+            if (anchor === undefined) {
+                anchor = point.elevation;
+                continue;
+            }
+            hasElevation = true;
+            const delta = point.elevation - anchor;
+            if (delta >= ELEVATION_THRESHOLD_M) {
+                gain += delta;
+                anchor = point.elevation;
+            } else if (delta <= -ELEVATION_THRESHOLD_M) {
+                anchor = point.elevation;
+            }
+        }
+    }
+    return hasElevation ? gain : undefined;
 }
 
 function trackBounds(points: TrackPoint[]): GpxTrack['bounds'] {
@@ -105,51 +135,56 @@ function trackBounds(points: TrackPoint[]): GpxTrack['bounds'] {
     return [[west, south], [east, north]];
 }
 
-function buildTrack(name: string, segments: TrackPoint[][]): GpxTrack {
+function buildTrack(name: string, segments: TrackPoint[][], metadataTime?: string): GpxTrack {
     const points = segments.flat();
     if (points.length < 2) {
         throw new Error('This GPX file needs at least two route points. Choose a recorded track or route.');
     }
     let distanceKm = 0;
-    let elevationGainM = 0;
     for (const segment of segments) {
         for (let index = 1; index < segment.length; index++) {
             distanceKm += distanceBetween(segment[index - 1], segment[index]);
-            if (segment[index - 1].elevation !== undefined && segment[index].elevation !== undefined) {
-                elevationGainM += Math.max(0, segment[index].elevation! - segment[index - 1].elevation!);
-            }
         }
     }
     if (distanceKm === 0) {
         throw new Error('This GPX file has no usable route: its recorded points do not form a path.');
     }
 
-    const times = points.map((point) => point.time ? Date.parse(point.time) : undefined);
-    const reliableTimes = times.every((time, index) => time !== undefined && (index === 0 || time > times[index - 1]!));
-    const elapsedSeconds = reliableTimes ? (times[times.length - 1]! - times[0]!) / 1000 : undefined;
+    const elevationGainM = calculateElevationGain(segments);
+    const segmentTimes = segments.map((segment) => segment.map((point) => point.time ? Date.parse(point.time) : undefined));
+    const flatTimes = segmentTimes.flat();
+    const nonDecreasing = flatTimes.every((time, index) => time !== undefined && (index === 0 || time >= flatTimes[index - 1]!));
+    const elapsedSeconds = nonDecreasing ? (flatTimes[flatTimes.length - 1]! - flatTimes[0]!) / 1000 : undefined;
+    const reliableTimes = elapsedSeconds !== undefined && elapsedSeconds > 0;
+    const startTime = reliableTimes ? points[0].time : metadataTime;
     return {
         name,
         segments,
         pointCount: points.length,
         distanceKm,
         bounds: trackBounds(points),
+        ...(startTime ? { startTime } : {}),
         ...(reliableTimes ? {
-            startTime: points[0].time, endTime: points[points.length - 1].time,
-            elapsedSeconds, movingSeconds: estimateMovingSeconds(segments),
+            endTime: points[points.length - 1].time,
+            elapsedSeconds,
+            movingSeconds: estimateMovingSeconds(segments, segmentTimes as number[][]),
         } : {}),
-        ...(points.every((point) => point.elevation !== undefined) ? { elevationGainM } : {}),
+        ...(elevationGainM !== undefined ? { elevationGainM } : {}),
     };
 }
 
 /** Parse locally, preserving track segments and never joining recording gaps. */
 export function parseGpx(xml: string): GpxTrack {
-    if (!xml.trim()) throw new Error('This file is empty. Choose a GPX file containing a route.');
-    if (/<!DOCTYPE/i.test(xml)) throw new Error('This GPX file contains an unsupported XML document type. Export it again as standard GPX.');
-    const document = new DOMParser().parseFromString(xml, 'application/xml');
+    const source = xml.replace(/^\uFEFF/, '');
+    if (!source.trim()) throw new Error('This file is empty. Choose a GPX file containing a route.');
+    if (/<!DOCTYPE/i.test(source)) throw new Error('This GPX file contains an unsupported XML document type. Export it again as standard GPX.');
+    const document = new DOMParser().parseFromString(source, 'application/xml');
     if (document.getElementsByTagNameNS('*', 'parsererror').length || document.documentElement.localName !== 'gpx') {
         throw new Error('This file is not valid GPX XML. Export your activity as a .gpx file and try again.');
     }
     const root = document.documentElement;
+    const metadata = children(root, 'metadata')[0];
+    const metadataTime = metadata ? timestamp(childText(metadata, 'time')) : undefined;
     const tracks = children(root, 'trk');
     let name = tracks.map((track) => childText(track, 'name')).find(Boolean);
     let segments = tracks.flatMap((track) => children(track, 'trkseg').map((segment) => children(segment, 'trkpt').map(readPoint))).filter((segment) => segment.length);
@@ -159,8 +194,8 @@ export function parseGpx(xml: string): GpxTrack {
         name = routes.map((route) => childText(route, 'name')).find(Boolean);
         segments = routes.map((route) => children(route, 'rtept').map(readPoint)).filter((segment) => segment.length);
     }
-    name ||= childText(children(root, 'metadata')[0] ?? root, 'name') || 'Untitled route';
-    return buildTrack(name, segments);
+    name ||= (metadata && childText(metadata, 'name')) || childText(root, 'name') || 'Untitled route';
+    return buildTrack(name, segments, metadataTime);
 }
 
 /** File contents stay on the device; this function makes no network requests. */

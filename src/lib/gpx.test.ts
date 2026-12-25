@@ -151,6 +151,37 @@ describe('parseGpx', () => {
         const result = parseGpx(gpx('<trk><trkseg><trkpt lat="0" lon="0"><ele>10</ele></trkpt><trkpt lat="0" lon="0.01"><ele>20</ele></trkpt></trkseg><trkseg><trkpt lat="0" lon="1"><ele>100</ele></trkpt><trkpt lat="0" lon="1.01"><ele>105</ele></trkpt></trkseg></trk>'));
         expect(result.elevationGainM).toBe(15);
     });
+
+    it('filters small GPS elevation jitter while keeping steady climbs and partial elevation data', () => {
+        const jitter = [50, 51.5, 49.5, 51, 50, 51.2, 49.8].map((ele, index) => `<trkpt lat="0" lon="${index * 0.001}"><ele>${ele}</ele></trkpt>`).join('');
+        expect(parseGpx(track(jitter)).elevationGainM).toBe(0);
+
+        const partial = '<trkpt lat="0" lon="0"/><trkpt lat="0" lon="0.001"><ele>10</ele></trkpt><trkpt lat="0" lon="0.002"><ele>12</ele></trkpt><trkpt lat="0" lon="0.003"><ele>16</ele></trkpt>';
+        expect(parseGpx(track(partial)).elevationGainM).toBe(6);
+    });
+
+    it('preserves timing when a recording contains duplicate whole-second timestamps', () => {
+        const result = parseGpx(track(
+            point(0, 0, '2026-10-07T08:00:00Z') +
+            point(0, 0.0005, '2026-10-07T08:00:00Z') +
+            point(0, 0.002, '2026-10-07T08:01:00Z'),
+        ));
+        expect(result.elapsedSeconds).toBe(60);
+        expect(result.movingSeconds).toBe(60);
+        expect(result.startTime).toBe('2026-10-07T08:00:00.000Z');
+    });
+
+    it('uses metadata time as a date fallback on untimed planned routes', () => {
+        const result = parseGpx(gpx(`<metadata><time>2026-09-14T10:30:00Z</time></metadata><rte><name>Planned loop</name><rtept lat="0" lon="0"/><rtept lat="0" lon="0.01"/></rte>`));
+        expect(result.elapsedSeconds).toBeUndefined();
+        expect(result.movingSeconds).toBeUndefined();
+        expect(formatTrackStats(result, 'metric')).toMatchObject({ duration: '—', pace: '—', date: '14 Sept 2026' });
+    });
+
+    it('handles UTF-8 BOM and GPX 1.0 root name when metadata has no name', () => {
+        const xml = `\uFEFF${gpx(`<name>Alpine pass</name><metadata><desc>GPX 1.0 style</desc></metadata><trk><trkseg>${point(0, 0)}${point(0, 0.01)}</trkseg></trk>`)}`;
+        expect(parseGpx(xml).name).toBe('Alpine pass');
+    });
 });
 
 describe('formatTrackStats', () => {
